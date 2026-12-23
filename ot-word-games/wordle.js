@@ -14,7 +14,10 @@ function evaluate(guess, ans) {
   for (let i = 0; i < L; i++) { if (res[i] !== 'g' && cnt[guess[i]] > 0) { res[i] = 'y'; cnt[guess[i]]--; } }
   return res.join('');
 }
-function points(n, left, total) { return (MAXG + 1 - n) * 100 + Math.round(100 * Math.max(0, left) / Math.max(1, total)); }
+function points(n, left, total) { return (MAXG + 1 - n) * 100 + Math.round(100 * Math.min(1, Math.max(0, left) / Math.max(1, total))); }
+/* only real words count as guesses: a standard 5-letter list plus every 5-letter word in the KJV */
+let VALID = null;
+function isWord(g) { const src = window.WORDLE_VALID; if (!src) return true; if (!VALID) { VALID = new Set(); for (let i = 0; i + 5 <= src.length; i += 5) VALID.add(src.slice(i, i + 5)); } return VALID.has(g); }
 function wordOf(meta) { return BANK[meta.order[meta.qIdx]]; }
 
 function tilesHtml(word, pattern, show) {
@@ -31,7 +34,8 @@ function mountHost(el, db, opts) {
   opts = opts || {};
   const page = opts.playPage || 'wordle-play.html';
   const S = { code: null, room: null, unwatch: null, ticker: null,
-    set: Object.assign({ count: 5, secs: 120, hint: 'after3' }, C.store.get(PFX + 'settings') || {}) };
+    set: Object.assign({ count: 5, secs: 120, hint: 'last' }, C.store.get(PFX + 'settings') || {}) };
+  if (S.set.hint !== 'off') S.set.hint = 'last';
 
   function setup() {
     stopRoom();
@@ -45,7 +49,7 @@ function mountHost(el, db, opts) {
       '<label class="lbl">Number of words</label>' + C.choiceHtml('countPick', [{ v: 1, l: '1' }, { v: 5, l: '5' }, { v: 10, l: '10' }, { v: 'custom', l: 'Custom' }], preset ? st.count : 'custom') +
       '<input id="customCount" class="inp" type="number" min="1" max="' + BANK.length + '" value="' + st.count + '"' + (preset ? ' hidden' : '') + '>' +
       '<label class="lbl">Time per word</label>' + C.choiceHtml('secs', [{ v: 60, l: '1 min' }, { v: 90, l: '1.5 min' }, { v: 120, l: '2 min' }, { v: 180, l: '3 min' }], st.secs) +
-      '<label class="lbl">Scripture hint on phones</label>' + C.choiceHtml('hint', [{ v: 'off', l: 'Off' }, { v: 'after3', l: 'After 3 guesses' }, { v: 'start', l: 'From the start' }], st.hint) +
+      '<label class="lbl">Scripture clue on phones</label>' + C.choiceHtml('hint', [{ v: 'last', l: 'On the last guess: a verse with the word blanked out' }, { v: 'off', l: 'Off' }], st.hint) +
       '<button type="button" class="btn primary block" id="open">Open game room</button>' +
       (resume ? '<button type="button" class="btn ghost block" id="resume">Return to room ' + C.esc(resume) + '</button>' : '') +
       '</div><p class="muted small">' + BANK.length + ' words in the bank. Words do not repeat within a game.</p></div>';
@@ -94,7 +98,7 @@ function mountHost(el, db, opts) {
   function tick() {
     const R = S.room; if (!R || R.meta.status !== 'playing') return;
     const m = R.meta;
-    const left = m.secs - Math.floor((Date.now() - m.roundStart) / 1000);
+    const left = m.secs + (m.extra || 0) - Math.floor((Date.now() - m.roundStart) / 1000);
     const ids = Object.keys(players());
     const rd = roundData();
     const allDone = ids.length > 0 && ids.every(id => rd[id] && rd[id].done);
@@ -104,7 +108,7 @@ function mountHost(el, db, opts) {
 
   function startRound(i) {
     const m = S.room.meta;
-    db.patch(S.code + '/meta', { status: 'playing', qIdx: i, roundStart: Date.now(), left: m.secs });
+    db.patch(S.code + '/meta', { status: 'playing', qIdx: i, roundStart: Date.now(), left: m.secs, extra: 0 });
   }
 
   function onControl(e) {
@@ -112,6 +116,7 @@ function mountHost(el, db, opts) {
     const act = b.dataset.act, m = S.room && S.room.meta;
     if (act === 'start') startRound(0);
     else if (act === 'end') db.patch(S.code + '/meta', { status: 'reveal', left: 0 });
+    else if (act === 'more') { const add = +b.dataset.n || 30; m.extra = (m.extra || 0) + add; m.left = (m.left || 0) + add; db.patch(S.code + '/meta', { extra: m.extra, left: m.left }); render(); C.toast(document.body, 'Added ' + (add >= 60 ? (add / 60) + ' min' : add + ' sec')); }
     else if (act === 'next') { if (m.qIdx + 1 < m.total) startRound(m.qIdx + 1); else db.patch(S.code + '/meta', { status: 'over' }); }
     else if (act === 'close') { if (confirm('Close this room and go back to setup?')) { const c = S.code; stopRoom(); C.store.del(PFX + 'hostRoom'); db.remove(c); setup(); } }
     else if (act === 'new') { const c = S.code; stopRoom(); C.store.del(PFX + 'hostRoom'); db.remove(c); setup(); }
@@ -128,7 +133,7 @@ function mountHost(el, db, opts) {
     }
     const w = wordOf(m), L = w.w.length, rd = roundData();
     if (m.status === 'playing') {
-      ctl.innerHTML = '<button type="button" class="btn ghost" data-act="end">End word now</button>';
+      ctl.innerHTML = '<button type="button" class="btn ghost" data-act="more" data-n="30">+30 sec</button><button type="button" class="btn ghost" data-act="more" data-n="60">+1 min</button><button type="button" class="btn ghost" data-act="end">End word now</button>';
       const ids = Object.keys(P);
       const done = ids.filter(id => rd[id] && rd[id].done).length;
       const solved = ids.filter(id => rd[id] && rd[id].solved).length;
@@ -197,6 +202,7 @@ function mountPhone(el, db, opts) {
     if (k === 'DEL') st.cur = st.cur.slice(0, -1);
     else if (k === 'ENTER') {
       if (st.cur.length < L) { C.toast(el, 'Not enough letters'); shake(); return; }
+      if (!isWord(st.cur)) { C.toast(el, 'Not in the word list'); shake(); return; }
       st.guesses.push(st.cur); st.cur = '';
       const solved = st.guesses[st.guesses.length - 1] === w;
       const fin = solved || st.guesses.length >= MAXG;
@@ -261,8 +267,10 @@ function mountPhone(el, db, opts) {
     el.querySelector('#qn').textContent = 'Word ' + (m.qIdx + 1) + ' of ' + m.total;
     const tm = el.querySelector('#tm'); tm.textContent = C.clock(m.left); tm.classList.toggle('low', m.left <= 10);
     el.querySelector('#sc').textContent = C.num(me().score) + ' pts';
-    const showHint = m.hint === 'start' || (m.hint === 'after3' && st.guesses.length >= 3);
-    const hint = el.querySelector('#hint'); hint.hidden = !showHint; hint.textContent = 'Hint: ' + w.r;
+    /* no hints until the very last guess; then a KJV verse with the word blanked out */
+    const lastTry = m.hint !== 'off' && st.guesses.length === MAXG - 1 && !st.guesses.some(g => g === w.w), vz = (window.WORDLE_VERSES || {})[w.w];
+    const hint = el.querySelector('#hint'); hint.hidden = !(lastTry && vz);
+    if (lastTry && vz) hint.innerHTML = '<b>Last guess! A verse with the word in it:</b> “' + C.esc(vz.t) + '”' + (vz.r ? ' <span class="vref">' + C.esc(vz.r) + '</span>' : '');
     let h = '';
     const solved = st.guesses.indexOf(w.w) >= 0, fin = solved || st.guesses.length >= MAXG;
     for (let r = 0; r < MAXG; r++) {

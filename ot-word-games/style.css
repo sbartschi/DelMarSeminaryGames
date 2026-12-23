@@ -2,18 +2,18 @@
   --bg: #e9edf3; --surface: #ffffff; --surface-2: #dde3ec; --ink: #1a2333; --muted: #5a6579; --line: #c6cfdc;
   --accent: #2c5aa0; --accent-ink: #ffffff; --g: #5a8a3a; --y: #c99320; --b: #7b8496; --tile-line: #b4bfcf; --danger: #b23b3b;
   --display: 'Bitter', Georgia, 'Times New Roman', serif; --body: 'Nunito Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
-  color-scheme: light;
+  color-scheme: dark;
   box-sizing: border-box; padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px);
 }
-@media (prefers-color-scheme: dark) {
+@media all {
   :root:not([data-theme="light"]) {
-    --bg: #141a26; --surface: #1e2636; --surface-2: #29334a; --ink: #ecf0f7; --muted: #9ba7bd; --line: #33405a;
+    --bg: #0E1B2B; --surface: #152039; --surface-2: #1B2846; --ink: #ecf0f7; --muted: #9ba7bd; --line: #33405a;
     --accent: #79a3ea; --accent-ink: #0f1626; --g: #6b9e48; --y: #d6a332; --b: #4a5469; --tile-line: #46536e; --danger: #e06a6a;
     color-scheme: dark;
   }
 }
 :root[data-theme="dark"] {
-  --bg: #141a26; --surface: #1e2636; --surface-2: #29334a; --ink: #ecf0f7; --muted: #9ba7bd; --line: #33405a;
+  --bg: #0E1B2B; --surface: #152039; --surface-2: #1B2846; --ink: #ecf0f7; --muted: #9ba7bd; --line: #33405a;
   --accent: #79a3ea; --accent-ink: #0f1626; --g: #6b9e48; --y: #d6a332; --b: #4a5469; --tile-line: #46536e; --danger: #e06a6a;
   color-scheme: dark;
 }
@@ -181,3 +181,9 @@ button { font: inherit; color: inherit; }
 .joininfo .code { font-size: clamp(40px, 4.4vw, 76px); letter-spacing: .08em; white-space: nowrap; }
 @supports (font-size: 1cqw) { .joininfo .code { font-size: min(84px, 26cqw); } }
 .joininfo p, .joininfo a { overflow-wrap: anywhere; }
+
+/* last-guess verse clue */
+.hint { text-align: left; line-height: 1.5; } .hint b { display: block; margin-bottom: 4px; } .hint .vref { white-space: nowrap; opacity: .75; font-weight: 700; }
+
+/* every game uses the same dark navy page background */
+:root{--bg:#0E1B2B;color-scheme:dark}

@@ -1,8 +1,67 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Bitter:wght@600;800&family=Nunito+Sans:wght@400;600;700;800&display=swap" rel="stylesheet"><link rel="stylesheet" href="style.css"><title>Old Testament Word Games</title></head><body>
-<div class="wrap wide"><h1 class="title">Old Testament word games</h1><p class="lede">Pick a game to open on the classroom screen. Students join by scanning the code that appears next.</p>
-<div class="hub"><a class="hubcard" href="wordle-host.html"><h2>Wordle</h2><p class="muted">One five-letter word, six guesses. Points for fewer guesses and faster solves.</p></a>
-<a class="hubcard" href="clues-host.html"><h2>Clue Quest</h2><p class="muted">Four clues unlock one at a time. Earlier answers earn more points.</p></a></div>
-<p class="muted"><a href="../">Back to all seminary games</a></p></div><script>
+<!doctype html>
+<html lang="en">
+<head>
+<script>/* Practice mode: when this page runs inside the site's practice page, use its pretend database and give this screen its own storage. Does nothing otherwise. */
+(function(){try{var P=window.parent!==window&&window.parent.PRACTICE;if(!P)return;window.fetch=P.fetch;var s=P.storage(window.name||location.href);Object.defineProperty(window,'localStorage',{configurable:true,get:function(){return s.local;}});Object.defineProperty(window,'sessionStorage',{configurable:true,get:function(){return s.session;}});}catch(e){}})();</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Scripture Chase: Play</title>
+<style>:root{--parchment:#EAE0C4;--edge:#C9B888;--ink:#2A2013;--soft:#6B5A3F;--gold:#9C6B1A;--ox:#7A2E2E;--green:#2f7d4a;color-scheme:light}*{box-sizing:border-box}body{margin:0;background:var(--parchment);color:var(--ink);font-family:Georgia,"Times New Roman",serif;padding-top:env(safe-area-inset-top,0px)}.w{max-width:520px;margin:0 auto;padding:16px}.card{background:#fffaf0;border:2px solid var(--edge);border-radius:16px;padding:18px;margin-bottom:12px}h1{font-size:1.5rem;margin:0 0 8px}.muted{color:var(--soft)}.small{font-size:.85rem}.top{margin:4px 0 10px}input{width:100%;font:inherit;font-size:1.15rem;padding:12px;border-radius:12px;border:2px solid var(--edge);margin:10px 0;background:#fff}button{font:inherit;font-weight:700;font-size:1.05rem;width:100%;padding:13px;border:0;border-radius:12px;background:var(--ink);color:#fff;cursor:pointer;touch-action:manipulation}button:disabled{opacity:.45}.clue{font-size:1.25rem;line-height:1.45}.big{font-size:1.9rem;font-weight:800;margin:6px 0}.ok{color:var(--green)}.no{color:var(--ox)}.ref{font-weight:800;font-size:1.3rem;margin:4px 0}/* dark navy theme, the same as the other games */
+:root{--parchment:#0E1B2B;--edge:#2D3E60;--ink:#EEF3FB;--soft:#A3B2CE;--ox:#F29C9C;--green:#5BD08A;color-scheme:dark}.card{background:#152039!important}input{background:#1B2846!important;color:#EEF3FB!important}button{background:#EEF3FB!important;color:#0E1B2B!important}</style>
+</head>
+<body>
+<div class="w" id="app"></div>
+<script>
+(function () {
+  var DB = 'https://penny-project-fb5da-default-rtdb.firebaseio.com/seminaryGames/chase';
+  var app = document.getElementById('app'), code = (new URLSearchParams(location.search).get('g') || '').toUpperCase(), pid = null, room = null, last = '';
+  function u(p) { return DB + '/' + code + (p ? '/' + p : '') + '.json'; }
+  function get(p) { return fetch(u(p), { cache: 'no-store' }).then(function (r) { return r.json(); }); }
+  function put(p, v) { return fetch(u(p), { method: 'PUT', body: JSON.stringify(v) }).then(function (r) { return r.json(); }); }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function store(k, v) { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; } }
+  if (code) pid = store('chase_pid_' + code);
+  function draw(h, key) { if (h !== last) { last = h; app.innerHTML = h; app.setAttribute('data-k', key || ''); } }
+  function render() {
+    if (!code) { if (app.querySelector('#gc')) return; draw('<div class="card"><h1>Scripture Chase</h1><p class="muted">Type the game code on the big screen.</p><input id="gc" maxlength="6" autocomplete="off" placeholder="Game code"><button id="go">Next</button></div>'); return; }
+    if (!room || !room.meta) { draw('<div class="card"><h1>Scripture Chase</h1><p class="muted">Looking for game ' + esc(code) + '...</p></div>'); return; }
+    var pl = room.players || {};
+    if (!pid || !pl[pid]) { if (app.querySelector('#nm')) return; draw('<div class="card"><h1>Scripture Chase</h1><p class="muted">Join game ' + esc(code) + '</p><input id="nm" maxlength="20" autocomplete="off" placeholder="Your first name" value="' + esc(store('chase_name') || '') + '"><button id="join">Join</button><p class="no" id="err"></p></div>'); return; }
+    var m = room.meta, me = pl[pid], my = ((room.answers || {})[m.i] || {})[pid], ord = ((room.ord || {})[m.i] || {})[pid], res = ((room.res || {})[m.i] || {})[pid];
+    var head = '<p class="muted top">' + esc(me.name) + ' &nbsp;|&nbsp; ' + (me.score || 0) + ' points</p>';
+    if (m.status === 'lobby') draw(head + '<div class="card"><h1>You are in!</h1><p class="muted">Watch the big screen. When a clue appears, find the scripture and type the reference or the answer. The first correct answers earn the most points.</p></div>');
+    else if (m.status === 'question') {
+      if (my) draw(head + '<div class="card"><h1>Sent!</h1><p class="big">' + (ord ? 'You answered #' + ord : '...') + '</p><p class="muted">Your answer: ' + esc(my.text) + '</p></div>');
+      else { if (app.querySelector('#ans') && app.getAttribute('data-k') === 'q' + m.i) return;
+        draw(head + '<div class="card"><p class="muted">Scripture ' + (m.i + 1) + ' of ' + m.total + '</p><div class="clue">' + esc(m.clue) + '</div><input id="ans" autocomplete="off" placeholder="Like Isaiah 1:18, or the answer"><button id="send">Send answer</button><p class="muted small">You get one answer, so check it before you send.</p></div>', 'q' + m.i); }
+    }
+    else if (m.status === 'review') draw(head + '<div class="card"><h1>Checking answers...</h1><p class="muted">' + (my ? 'Your answer: ' + esc(my.text) + (ord ? ' (#' + ord + ')' : '') : 'You did not answer this one.') + '</p></div>');
+    else if (m.status === 'reveal') draw(head + '<div class="card"><p class="muted">The answer</p><p class="ref">' + esc(m.ref) + '</p><p>' + esc(m.answer) + '</p>' +
+      (res ? (res.ok || res.pts ? '<p class="ok big">Correct! +' + res.pts + '</p>' : '<p class="no big">Not this time</p>') : (my ? '<p class="muted">Being checked...</p>' : '<p class="muted">You did not answer this one.</p>')) + '</div>');
+    else if (m.status === 'done') {
+      var L = Object.keys(pl).map(function (k) { return { k: k, s: pl[k].score || 0 }; }).sort(function (a, b) { return b.s - a.s; }), rank = L.findIndex(function (x) { return x.k === pid; }) + 1;
+      draw('<div class="card"><h1>Final standings</h1><p class="big">' + (me.score || 0) + ' points</p><p class="muted">Place ' + rank + ' of ' + L.length + '. Look at the big screen for the full standings.</p></div>');
+    }
+  }
+  function poll() { if (!code) return; get('').then(function (r) { room = r; render(); }).catch(function () {}).then(function () { setTimeout(poll, 900); }); }
+  app.addEventListener('click', function (e) {
+    var t = e.target;
+    if (t.id === 'go') { var g = (document.getElementById('gc').value || '').trim().toUpperCase(); if (g) location.search = '?g=' + encodeURIComponent(g); }
+    if (t.id === 'join') {
+      var n = (document.getElementById('nm').value || '').trim(); if (!n) { document.getElementById('err').textContent = 'Type your name first'; return; }
+      pid = 'p' + Math.random().toString(36).slice(2, 9); store('chase_pid_' + code, pid); store('chase_name', n); t.disabled = true;
+      put('players/' + pid, { name: n.slice(0, 20), score: 0, t: Date.now() }).then(function (r) { (room.players = room.players || {})[pid] = r; last = ''; render(); });
+    }
+    if (t.id === 'send') {
+      var a = (document.getElementById('ans').value || '').trim(); if (!a || !room || !room.meta) return; t.disabled = true;
+      var i = room.meta.i; put('answers/' + i + '/' + pid, { text: a.slice(0, 120), t: Date.now() }).then(function (r) { ((room.answers = room.answers || {})[i] = room.answers[i] || {})[pid] = r; last = ''; render(); });
+    }
+  });
+  app.addEventListener('keydown', function (e) { if (e.key !== 'Enter') return; var b = document.getElementById(e.target.id === 'ans' ? 'send' : e.target.id === 'nm' ? 'join' : e.target.id === 'gc' ? 'go' : ''); if (b) { e.preventDefault(); b.click(); } });
+  render(); poll();
+})();
+</script>
+<script>
 /* Site helper: an "All games" button for the teacher's screen, and confetti whenever a final standings screen appears. */
 (function () {
   var inFrame = false; try { inFrame = window.parent !== window; } catch (e) { inFrame = true; }
@@ -11,6 +70,7 @@
   css.textContent = '#sgHome{position:fixed;left:12px;top:calc(10px + env(safe-area-inset-top,0px));z-index:9998;display:inline-flex;align-items:center;gap:6px;' +
     'font:800 13px/1 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#EEF3FB;background:rgba(13,21,40,.88);border:1px solid rgba(160,185,230,.3);' +
     'border-radius:999px;padding:8px 13px;text-decoration:none;box-shadow:0 6px 16px rgba(0,0,0,.25);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}' +
+    '#sgDemo{position:fixed;top:calc(10px + env(safe-area-inset-top,0px));z-index:9998;font:800 13px/1 Inter,system-ui,sans-serif;color:#062a27;background:#1FB5A8;border-radius:999px;padding:9px 14px;text-decoration:none;box-shadow:0 6px 16px rgba(0,0,0,.25)}' +
     '#sgHome:hover{border-color:#1FB5A8}#sgHome:focus-visible{outline:3px solid #fff;outline-offset:2px}' +
     'body.sg-home{padding-top:48px!important;box-sizing:border-box}@media (max-width:700px){#sgHome{font-size:12px;padding:7px 11px}}';
   document.head.appendChild(css);
@@ -18,9 +78,15 @@
     var a = document.createElement('a'); a.id = 'sgHome'; a.href = '../'; a.textContent = '\u2190 All games';
     a.setAttribute('aria-label', 'Back to all seminary games');
     document.body.appendChild(a);
+    /* Demo mode: teacher screen with practice phones beside it, using pretend data */
+    var dm = location.pathname.replace(/index\.html$/, '').split('/').filter(Boolean), page = /\.html$/.test(location.pathname) ? dm.pop() : '', folder = dm.pop() || '';
+    var game = folder === 'ot-word-games' ? page.split('-')[0] : folder;
+    var demo = document.createElement('a'); demo.id = 'sgDemo'; demo.href = '../practice.html?game=' + game; demo.textContent = '\u25B6 Demo mode';
     /* shown on every teacher or shared screen; hidden only on student-only pages viewed on a phone */
     var hide = function () { return isPlayer() && Math.min(innerWidth, innerHeight) <= 700; };   /* phones in portrait or landscape */
-    var sync = function () { var h = hide(); a.hidden = h; a.style.display = h ? 'none' : ''; document.body.classList.toggle('sg-home', !h); };
+    var sync = function () { var h = hide(); a.hidden = h; a.style.display = h ? 'none' : ''; document.body.classList.toggle('sg-home', !h);
+      demo.style.display = h || isPlayer() ? 'none' : ''; demo.style.left = 'calc(' + (a.offsetWidth + 20) + 'px)'; };
+    document.body.appendChild(demo);
     sync(); window.addEventListener('hashchange', sync); window.addEventListener('resize', sync);
     /* full-screen layouts: make room for the button strip so the page does not scroll */
     var fit = function () {
@@ -109,4 +175,5 @@
 })();
 
 </script>
-</body></html>
+</body>
+</html>

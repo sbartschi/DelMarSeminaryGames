@@ -12,9 +12,9 @@
 :root{
   --bg:#F3F1FF; --surface:#FFFFFF; --ink:#1A1744; --muted:#625F8F; --line:#D9D5F4; --soft:#ECE8FF;
   --accent:#5B3DF5; --accent-ink:#FFFFFF; --gold:#F5B700; --gold-ink:#2A2100; --mint:#14A87E; --coral:#E8456B; --sky:#2E8BFF;
-  color-scheme:light;
+  color-scheme: dark;
 }
-@media (prefers-color-scheme: dark){
+@media all{
   :root:not([data-theme="light"]){
     --bg:#0F0D2B; --surface:#1B1845; --ink:#F2F0FF; --muted:#ABA8D8; --line:#332F6D; --soft:#26225A;
     --accent:#9380FF; --accent-ink:#0F0D2B; --gold:#FFC933; --gold-ink:#2A2100; --mint:#34D3A0; --coral:#FF6B8E; --sky:#5CA9FF;
@@ -242,6 +242,38 @@ body{padding:16px}
 
 .ph-opt .fx{display:flex;flex-direction:column;gap:3px;margin-top:6px;width:100%}.ph-opt .fx i{font-style:normal;font-size:12.5px;font-weight:600;line-height:1.3;padding:3px 6px;border-radius:8px;background:rgba(98,95,143,.10);color:var(--muted)}.ph-opt .fx i.up{background:rgba(20,168,126,.13);color:var(--mint)}.ph-opt .fx i.down{background:rgba(232,69,107,.11);color:var(--coral)}
 
+:root{--bg:#0E1B2B;color-scheme:dark}/* same navy page background as the other games */
+:root{--bg:#0E1B2B!important}body{background:#0E1B2B!important}/* 3D life board */
+#lb3{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none;display:none;background:radial-gradient(ellipse at 50% 0%,#2a2f6b 0%,#121a3a 45%,#0E1B2B 100%)}
+body.lb3-on #lb3{display:block}
+.lb3-scene{position:absolute;left:50%;top:56%;width:1600px;height:1000px;perspective:1500px;perspective-origin:50% 0%}
+.lb3-plane{position:absolute;inset:0;transform-style:preserve-3d;transform:rotateX(56deg) translateZ(-40px);border-radius:48px;
+  background:radial-gradient(circle at 30% 30%,#4f9a4a,#3a7d3a 55%,#2d6430),repeating-linear-gradient(45deg,rgba(255,255,255,.03) 0 18px,transparent 18px 36px);
+  box-shadow:0 0 0 18px #6b4a2a,0 0 0 24px #4a321c,0 60px 120px rgba(0,0,0,.6)}
+.lb3-road{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.lb3-road path{fill:none;stroke-linecap:round;stroke-linejoin:round}.lb3-road .r1{stroke:#2b2d3a;stroke-width:86}.lb3-road .r2{stroke:#4c4f63;stroke-width:70}.lb3-road .r3{stroke:#F4D35E;stroke-width:5;stroke-dasharray:26 22}
+.lb3-tile{position:absolute;width:118px;height:118px;margin:-59px 0 0 -59px;border-radius:50%;background:radial-gradient(circle at 40% 35%,#fff7d6,#E8B44A 60%,#b5862a);box-shadow:0 0 0 6px #fff,0 10px 0 #8a6a20;transform:translateZ(3px);transition:box-shadow .6s,filter .6s}
+.lb3-tile.past{filter:saturate(.5) brightness(.8)}.lb3-tile.cur{box-shadow:0 0 0 6px #fff,0 0 0 14px rgba(244,183,64,.6),0 0 60px 20px rgba(255,220,120,.65);animation:lb3pulse 1.6s ease-in-out infinite}
+@keyframes lb3pulse{50%{box-shadow:0 0 0 6px #fff,0 0 0 20px rgba(244,183,64,.35),0 0 80px 30px rgba(255,220,120,.45)}}
+.lb3-std{position:absolute;transform-origin:50% 100%;transform:translate(-50%,-100%) rotateX(-56deg);transform-style:preserve-3d}
+.lb3-dec span{display:block;font-size:64px;line-height:1;filter:drop-shadow(0 6px 4px rgba(0,0,0,.35))}
+.lb3-sign .lb3-board{background:#fffaf0;color:#2a2013;border:4px solid #6b4a2a;border-radius:12px;padding:8px 14px;min-width:190px;max-width:240px;text-align:center;box-shadow:0 8px 0 #4a321c;font-family:system-ui,-apple-system,'Segoe UI',sans-serif}
+.lb3-sign b{display:block;font-size:22px}.lb3-sign small{display:block;font-size:15px;line-height:1.25;color:#5a4a33;font-weight:700}.lb3-sign i{display:block;width:10px;height:46px;margin:0 auto;background:#6b4a2a}
+.lb3-sign.past{opacity:.55}.lb3-sign.cur .lb3-board{background:#F4B740;transform:scale(1.18);box-shadow:0 0 0 4px #fff,0 10px 0 #4a321c,0 0 40px rgba(255,220,120,.8)}
+.lb3-tokens{position:absolute;inset:0;transform-style:preserve-3d;transform:translateZ(10px)}.lb3-tok{transition:left 1.4s cubic-bezier(.3,1.3,.5,1),top 1.4s cubic-bezier(.3,1.3,.5,1);z-index:2}
+.lb3-car{position:relative;width:86px;height:50px;background:var(--c);border-radius:14px 14px 8px 8px;box-shadow:inset 0 -6px 0 rgba(0,0,0,.25),0 6px 6px rgba(0,0,0,.35);margin:0 auto}
+.lb3-car .win{position:absolute;left:14px;right:14px;top:7px;height:13px;background:#d9f3ff;border-radius:4px;opacity:.9}
+.lb3-car .peg{position:absolute;left:50%;top:-32px;width:30px;height:30px;margin-left:-15px;border-radius:50%;background:#ffe0bd;box-shadow:inset -3px -3px 0 rgba(0,0,0,.15);border:3px solid var(--c)}
+.lb3-car .wh{position:absolute;bottom:-10px;width:22px;height:22px;border-radius:50%;background:#1c1c24;border:3px solid #666}.lb3-car .wh.a{left:6px}.lb3-car .wh.b{right:6px}
+.lb3-name{font:800 22px/1.1 system-ui,-apple-system,'Segoe UI',sans-serif;color:#fff;background:rgba(10,16,32,.8);border-radius:8px;padding:3px 8px;margin:0 auto 38px;white-space:nowrap;text-align:center;width:max-content}
+.lb3-tok.ready .lb3-car{animation:lb3hop 1.2s ease-in-out infinite}.lb3-tok.ready .lb3-name{background:#1FB5A8;color:#04211e}
+@keyframes lb3hop{0%,100%{transform:translateY(0)}40%{transform:translateY(-10px)}}
+.lb3-tok:not(.ready) .lb3-car{opacity:.75}.lb3-tok.out{filter:grayscale(1);opacity:.5}
+@media (prefers-reduced-motion:reduce){.lb3-tile.cur,.lb3-tok.ready .lb3-car{animation:none}.lb3-tok{transition:none}}
+/* the round info floats over the board */
+body.lb3-on .hs{position:relative;z-index:2;background:transparent!important}
+body.lb3-on .hs-main{max-width:460px;background:rgba(10,16,32,.8);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.14);border-radius:20px;padding:16px 20px;margin:10px 0 0}
+body.lb3-on .hs-grid{max-height:26vh;overflow:auto}
 </style>
 </head>
 <body>
@@ -3758,6 +3790,56 @@ var qrcode = function() {
       setTimeout(function () { el.style.transform = "rotate(" + ui.wheelAt + "deg)"; }, 80);
       setTimeout(function () { act("wheelConfirm"); }, WHEEL_MS + 500);
     }
+    /* ---------- 3D life board: a tilted Game of Life style tabletop that fills the TV while students choose ----------
+       Built once and then updated, so tokens glide from space to space instead of redrawing. */
+    var LB3_FIT = null, LB3 = null, LB3_TITLES = (typeof ROUND_TITLES !== 'undefined' && ROUND_TITLES) || ['College, mission, and summer', 'Career, marriage, and insurance', 'Family and big ideas', 'Home and money', 'Health and giving back', 'Family and legacy'];
+    var LB3_ICON = ['🚗', '🎓', '💼', '👨‍👩‍👧', '🏠', '❤️', '🌳', '🏁'];
+    var LB3_PTS = [[150, 860], [430, 800], [720, 690], [540, 500], [860, 370], [1180, 440], [1330, 650], [1470, 870]];
+    var LB3_COL = ['#F0545C', '#3E8EF7', '#1FB5A8', '#F4B740', '#8B7CF6', '#E57AC2', '#5BD08A', '#FF8A3D', '#4FC3F7', '#C0CA33'];
+    var LB3_DECOR = [['🌲', 70, 170], ['🌲', 250, 120], ['🌳', 1010, 130], ['🌲', 1520, 210], ['🌲', 1410, 90], ['🌳', 300, 600], ['🌲', 990, 840], ['🌳', 1120, 930], ['🌲', 80, 520],
+      ['🏡', 930, 250], ['🏠', 760, 290], ['⛰️', 220, 40], ['⛰️', 700, 20], ['⛰️', 1250, 40], ['🌻', 620, 880], ['🌷', 380, 950], ['🏫', 300, 700], ['⛪', 1020, 560], ['🌲', 1560, 560], ['🌳', 1240, 260]];
+    function lb3Init() {
+      var w = document.createElement('div'); w.id = 'lb3'; w.setAttribute('aria-hidden', 'true');
+      var road = 'M ' + LB3_PTS[0].join(' '), i;
+      for (i = 1; i < LB3_PTS.length; i++) { var a = LB3_PTS[i - 1], b = LB3_PTS[i]; road += ' Q ' + a[0] + ' ' + b[1] + ' ' + ((a[0] + b[0]) / 2) + ' ' + ((a[1] + b[1]) / 2) + ' T ' + b[0] + ' ' + b[1]; }
+      var h = '<div class="lb3-scene"><div class="lb3-plane"><svg class="lb3-road" viewBox="0 0 1600 1000" preserveAspectRatio="none"><path d="' + road + '" class="r1"/><path d="' + road + '" class="r2"/><path d="' + road + '" class="r3"/></svg>';
+      LB3_DECOR.forEach(function (d) { h += '<div class="lb3-std lb3-dec" style="left:' + d[1] + 'px;top:' + d[2] + 'px"><span>' + d[0] + '</span></div>'; });
+      LB3_PTS.forEach(function (p, k) {
+        var lab = k === 0 ? 'Start' : k === LB3_PTS.length - 1 ? 'Finish' : 'Round ' + k, sub = k === 0 ? 'Age 18' : k === LB3_PTS.length - 1 ? 'A life well lived' : LB3_TITLES[k - 1];
+        h += '<div class="lb3-tile t' + k + '" style="left:' + p[0] + 'px;top:' + p[1] + 'px"></div>' +
+          '<div class="lb3-std lb3-sign s' + k + '" style="left:' + p[0] + 'px;top:' + (p[1] - 70) + 'px"><div class="lb3-board"><b>' + LB3_ICON[k] + ' ' + esc(lab) + '</b><small>' + esc(sub) + '</small></div><i></i></div>';
+      });
+      h += '<div class="lb3-tokens"></div></div></div>';
+      w.innerHTML = h; document.body.insertBefore(w, document.body.firstChild);
+      LB3 = { el: w, tokens: {}, layer: w.querySelector('.lb3-tokens') };
+      /* fit the whole board in the open space to the right of the info panel */
+      function fit() { var panel = innerWidth > 1000 ? 500 : 0, aw = innerWidth - panel, s = Math.min(aw / 1720, innerHeight / 820), sc = w.querySelector('.lb3-scene'); sc.style.left = (panel + aw / 2) + 'px'; sc.style.transform = 'translate(-50%, -50%) scale(' + s.toFixed(3) + ')'; }
+      fit(); addEventListener('resize', fit); LB3_FIT = fit;
+    }
+    function lb3Update(v) {
+      var show = !!(v && v.phase === 'choosing');
+      document.body.classList.toggle('lb3-on', show); if (!show) return;
+      if (!LB3) lb3Init(); else if (LB3_FIT) LB3_FIT();
+      var r = Math.max(0, Math.min(LB3_PTS.length - 1, v.round || 0)), k;
+      for (k = 0; k < LB3_PTS.length; k++) { var s = LB3.el.querySelector('.s' + k), t = LB3.el.querySelector('.t' + k); s.classList.toggle('cur', k === r); s.classList.toggle('past', k < r); t.classList.toggle('cur', k === r); t.classList.toggle('past', k < r); }
+      var c = LB3_PTS[r], seen = {}, list = v.players || [];
+      list.forEach(function (p, i) {
+        var id = 'p' + i + ':' + p.name; seen[id] = 1; var tk = LB3.tokens[id];
+        if (!tk) {
+          var col = LB3_COL[i % LB3_COL.length];
+          tk = document.createElement('div'); tk.className = 'lb3-std lb3-tok';
+          tk.innerHTML = '<div class="lb3-name">' + esc(p.name) + '</div><div class="lb3-car" style="--c:' + col + '"><span class="peg"></span><span class="win"></span><span class="wh a"></span><span class="wh b"></span></div>';
+          var st = LB3_PTS[Math.max(0, r - 1)]; tk.style.left = st[0] + 'px'; tk.style.top = st[1] + 'px';
+          LB3.layer.appendChild(tk); LB3.tokens[id] = tk; tk.offsetWidth;
+        }
+        /* park the cars in rows in front of the space, so the sign behind never hides them */
+        var per = 5, row = Math.floor(i / per), col = i % per, inRow = Math.min(per, list.length - row * per);
+        tk.style.left = (c[0] + (col - (inRow - 1) / 2) * 96) + 'px'; tk.style.top = (c[1] + 70 + row * 92) + 'px';
+        tk.classList.toggle('ready', !!p.submitted); tk.classList.toggle('out', !!p.eliminated);
+        tk.querySelector('.lb3-name').textContent = (p.submitted ? '✓ ' : '') + p.name;
+      });
+      Object.keys(LB3.tokens).forEach(function (id) { if (!seen[id]) { LB3.tokens[id].remove(); delete LB3.tokens[id]; } });
+    }
     function render() {
       if (authFail) {
         hs.innerHTML = '<div class="hs-main"><h1 class="hs-title">A host is already connected</h1><p class="hs-sub">Open this page on the computer that runs the game, or restart the server to take over.</p></div>';
@@ -3778,6 +3860,7 @@ var qrcode = function() {
       if (view.phase === "final" && lastPhase !== "final") setTimeout(confetti, 300);
       lastPhase = view.phase;
       updateOffline();
+      try { lb3Update(view); } catch (e) { if (window.console) console.error(e); }
     }
 
     /* ---------- events ---------- */
@@ -4041,6 +4124,7 @@ window.SG_NO_CONFETTI = true;
   css.textContent = '#sgHome{position:fixed;left:12px;top:calc(10px + env(safe-area-inset-top,0px));z-index:9998;display:inline-flex;align-items:center;gap:6px;' +
     'font:800 13px/1 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#EEF3FB;background:rgba(13,21,40,.88);border:1px solid rgba(160,185,230,.3);' +
     'border-radius:999px;padding:8px 13px;text-decoration:none;box-shadow:0 6px 16px rgba(0,0,0,.25);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}' +
+    '#sgDemo{position:fixed;top:calc(10px + env(safe-area-inset-top,0px));z-index:9998;font:800 13px/1 Inter,system-ui,sans-serif;color:#062a27;background:#1FB5A8;border-radius:999px;padding:9px 14px;text-decoration:none;box-shadow:0 6px 16px rgba(0,0,0,.25)}' +
     '#sgHome:hover{border-color:#1FB5A8}#sgHome:focus-visible{outline:3px solid #fff;outline-offset:2px}' +
     'body.sg-home{padding-top:48px!important;box-sizing:border-box}@media (max-width:700px){#sgHome{font-size:12px;padding:7px 11px}}';
   document.head.appendChild(css);
@@ -4048,9 +4132,15 @@ window.SG_NO_CONFETTI = true;
     var a = document.createElement('a'); a.id = 'sgHome'; a.href = '../'; a.textContent = '\u2190 All games';
     a.setAttribute('aria-label', 'Back to all seminary games');
     document.body.appendChild(a);
+    /* Demo mode: teacher screen with practice phones beside it, using pretend data */
+    var dm = location.pathname.replace(/index\.html$/, '').split('/').filter(Boolean), page = /\.html$/.test(location.pathname) ? dm.pop() : '', folder = dm.pop() || '';
+    var game = folder === 'ot-word-games' ? page.split('-')[0] : folder;
+    var demo = document.createElement('a'); demo.id = 'sgDemo'; demo.href = '../practice.html?game=' + game; demo.textContent = '\u25B6 Demo mode';
     /* shown on every teacher or shared screen; hidden only on student-only pages viewed on a phone */
-    var hide = function () { return isPlayer() && innerWidth <= 700; };
-    var sync = function () { var h = hide(); a.hidden = h; a.style.display = h ? 'none' : ''; document.body.classList.toggle('sg-home', !h); };
+    var hide = function () { return isPlayer() && Math.min(innerWidth, innerHeight) <= 700; };   /* phones in portrait or landscape */
+    var sync = function () { var h = hide(); a.hidden = h; a.style.display = h ? 'none' : ''; document.body.classList.toggle('sg-home', !h);
+      demo.style.display = h || isPlayer() ? 'none' : ''; demo.style.left = 'calc(' + (a.offsetWidth + 20) + 'px)'; };
+    document.body.appendChild(demo);
     sync(); window.addEventListener('hashchange', sync); window.addEventListener('resize', sync);
     /* full-screen layouts: make room for the button strip so the page does not scroll */
     var fit = function () {
@@ -4065,6 +4155,46 @@ window.SG_NO_CONFETTI = true;
     fit(); window.addEventListener('resize', fit); window.addEventListener('load', fit);
     var ft = null; new MutationObserver(function () { clearTimeout(ft); ft = setTimeout(fit, 200); }).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['class', 'hidden', 'style'] });
   }
+
+  /* ---------- join badge: once a game starts, keep a small QR on the teacher screen so late students can join ---------- */
+  if (!inFrame && !isPlayer()) (function () {
+    var saved = null, badge = null, QSEL = '[class*="qr" i] svg, [class*="qr" i] canvas, [class*="qr" i] img, [id*="qr" i] svg, [id*="qr" i] canvas, [id*="qr" i] img';
+    function lobbyQR() {
+      var list = document.querySelectorAll(QSEL), i, el, r;
+      for (i = 0; i < list.length; i++) { el = list[i]; if (el.closest('#sgJoin')) continue; r = el.getBoundingClientRect(); if (r.width >= 90 && r.height >= 90) return el; }   /* hidden elements measure 0 wide */
+      return null;
+    }
+    function roomCode() {
+      var list = document.querySelectorAll('[class*="code" i], [id*="code" i], [class*="room" i]'), i, t;
+      for (i = 0; i < list.length; i++) { if (list[i].closest('#sgJoin') || !list[i].offsetParent) continue; var kids = list[i].querySelectorAll('b, strong, span, div'); for (var q = 0; q < kids.length; q++) { var kt = (kids[q].textContent || '').trim(); if (/^[A-Z0-9]{3,6}$/.test(kt)) return kt; } t = (list[i].textContent || '').trim(); var mm = t.match(/\b[A-Z0-9]{3,6}\b/g); if (mm && t.length <= 30) return mm[mm.length - 1]; }   /* the code, alone or inside a label like 'Game code ABCD' */
+      return '';
+    }
+    function snap(el) {
+      try { if (el.tagName === 'CANVAS') return '<img alt="" src="' + el.toDataURL() + '">'; if (el.tagName === 'IMG') return '<img alt="" src="' + el.src + '">'; return el.outerHTML; } catch (e) { return ''; }
+    }
+    function hasOwnMini() { var m = document.querySelector('.miniqr'); return m && m.offsetParent; }
+    function check() {
+      var q = lobbyQR();
+      if (q) { var html = snap(q); if (html) saved = { html: html, code: roomCode() || (saved && saved.code) || '' }; if (badge) badge.hidden = true; document.body.classList.remove('sg-join'); return; }
+      if (!saved || hasOwnMini()) { if (badge) badge.hidden = true; document.body.classList.remove('sg-join'); return; }
+      if (!badge) {
+        badge = document.createElement('div'); badge.id = 'sgJoin'; badge.setAttribute('role', 'complementary'); badge.setAttribute('aria-label', 'Join this game');
+        badge.title = 'Tap to shrink or show the QR code'; badge.tabIndex = 0;
+        var tog = function () { badge.classList.toggle('mini'); }; badge.addEventListener('click', tog); badge.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); tog(); } });
+        document.body.appendChild(badge);
+      }
+      var sig = saved.html.length + saved.code; if (badge.getAttribute('data-sig') !== sig) { badge.setAttribute('data-sig', sig); badge.innerHTML = '<div class="sgq">' + saved.html + '</div><div class="sgt">Join late<b>' + (saved.code || 'Scan me') + '</b></div><span class="sgx" aria-hidden="true">&times;</span>'; }
+      badge.hidden = false; document.body.classList.add('sg-join'); /* and if a pinned button is still under it, lift the badge above that button */ badge.style.bottom = ''; var br = badge.getBoundingClientRect(), lift = 0; [].forEach.call(document.querySelectorAll('button, .btn, [data-act]'), function (b) { if (badge.contains(b) || !b.offsetParent) return; var r = b.getBoundingClientRect(); if (r.width && r.right > br.left && r.left < br.right && r.bottom > br.top && r.top < br.bottom) lift = Math.max(lift, innerHeight - r.top + 10); }); if (lift) badge.style.bottom = lift + 'px';   /* room at the bottom so the badge never covers a button */
+    }
+    var jc = document.createElement('style');
+    jc.textContent = '#sgJoin{position:fixed;right:14px;bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:9997;display:flex;align-items:center;gap:8px;background:#fff;color:#14121f;border-radius:12px;padding:6px 10px 6px 6px;box-shadow:0 8px 24px rgba(0,0,0,.35);font:600 12px/1.25 Inter,system-ui,sans-serif}' +
+      '#sgJoin[hidden]{display:none}#sgJoin .sgq{width:80px;height:80px;flex:none}#sgJoin .sgq svg,#sgJoin .sgq img,#sgJoin .sgq canvas{width:80px!important;height:80px!important;display:block}body.sg-join{padding-bottom:112px!important}' +
+      '#sgJoin{cursor:pointer}#sgJoin .sgx{align-self:flex-start;font-size:16px;line-height:1;color:#6b6880;margin-left:2px}#sgJoin.mini .sgq,#sgJoin.mini .sgx{display:none}#sgJoin.mini{padding:6px 12px}#sgJoin:focus-visible{outline:3px solid #1FB5A8;outline-offset:2px}' +
+      '#sgJoin .sgt b{display:block;font-size:20px;letter-spacing:.12em;margin-top:2px}@media (max-width:700px){#sgJoin{display:none}}';
+    document.head.appendChild(jc);
+    var jt = null; new MutationObserver(function () { clearTimeout(jt); jt = setTimeout(check, 300); }).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['class', 'hidden', 'style'] });
+    setTimeout(check, 900); setInterval(check, 3000);
+  })();
 
   /* ---------- confetti ---------- */
   var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;

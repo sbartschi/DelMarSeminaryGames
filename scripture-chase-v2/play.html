@@ -1,6 +1,8 @@
 <!doctype html>
 <html lang="en">
 <head>
+<script>/* Practice mode: when this page runs inside the site's practice page, use its pretend database and give this screen its own storage. Does nothing otherwise. */
+(function(){try{var P=window.parent!==window&&window.parent.PRACTICE;if(!P)return;window.fetch=P.fetch;var s=P.storage(window.name||location.href);Object.defineProperty(window,'localStorage',{configurable:true,get:function(){return s.local;}});Object.defineProperty(window,'sessionStorage',{configurable:true,get:function(){return s.session;}});}catch(e){}})();</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Scripture Chase: Play</title>
@@ -68,6 +70,7 @@
   css.textContent = '#sgHome{position:fixed;left:12px;top:calc(10px + env(safe-area-inset-top,0px));z-index:9998;display:inline-flex;align-items:center;gap:6px;' +
     'font:800 13px/1 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#EEF3FB;background:rgba(13,21,40,.88);border:1px solid rgba(160,185,230,.3);' +
     'border-radius:999px;padding:8px 13px;text-decoration:none;box-shadow:0 6px 16px rgba(0,0,0,.25);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}' +
+    '#sgDemo{position:fixed;top:calc(10px + env(safe-area-inset-top,0px));z-index:9998;font:800 13px/1 Inter,system-ui,sans-serif;color:#062a27;background:#1FB5A8;border-radius:999px;padding:9px 14px;text-decoration:none;box-shadow:0 6px 16px rgba(0,0,0,.25)}' +
     '#sgHome:hover{border-color:#1FB5A8}#sgHome:focus-visible{outline:3px solid #fff;outline-offset:2px}' +
     'body.sg-home{padding-top:48px!important;box-sizing:border-box}@media (max-width:700px){#sgHome{font-size:12px;padding:7px 11px}}';
   document.head.appendChild(css);
@@ -75,9 +78,15 @@
     var a = document.createElement('a'); a.id = 'sgHome'; a.href = '../'; a.textContent = '\u2190 All games';
     a.setAttribute('aria-label', 'Back to all seminary games');
     document.body.appendChild(a);
+    /* Demo mode: teacher screen with practice phones beside it, using pretend data */
+    var dm = location.pathname.replace(/index\.html$/, '').split('/').filter(Boolean), page = /\.html$/.test(location.pathname) ? dm.pop() : '', folder = dm.pop() || '';
+    var game = folder === 'ot-word-games' ? page.split('-')[0] : folder;
+    var demo = document.createElement('a'); demo.id = 'sgDemo'; demo.href = '../practice.html?game=' + game; demo.textContent = '\u25B6 Demo mode';
     /* shown on every teacher or shared screen; hidden only on student-only pages viewed on a phone */
     var hide = function () { return isPlayer() && Math.min(innerWidth, innerHeight) <= 700; };   /* phones in portrait or landscape */
-    var sync = function () { var h = hide(); a.hidden = h; a.style.display = h ? 'none' : ''; document.body.classList.toggle('sg-home', !h); };
+    var sync = function () { var h = hide(); a.hidden = h; a.style.display = h ? 'none' : ''; document.body.classList.toggle('sg-home', !h);
+      demo.style.display = h || isPlayer() ? 'none' : ''; demo.style.left = 'calc(' + (a.offsetWidth + 20) + 'px)'; };
+    document.body.appendChild(demo);
     sync(); window.addEventListener('hashchange', sync); window.addEventListener('resize', sync);
     /* full-screen layouts: make room for the button strip so the page does not scroll */
     var fit = function () {

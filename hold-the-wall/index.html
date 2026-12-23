@@ -4,8 +4,8 @@
 (function(){try{var P=window.parent!==window&&window.parent.PRACTICE;if(!P)return;window.fetch=P.fetch;var s=P.storage(window.name||location.href);Object.defineProperty(window,'localStorage',{configurable:true,get:function(){return s.local;}});Object.defineProperty(window,'sessionStorage',{configurable:true,get:function(){return s.session;}});}catch(e){}})();</script><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Hold the Wall</title>
 <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
-<style>:root{--bg:#f6f1e7;--panel:#fffdf8;--panel2:#efe7d6;--ink:#2a2219;--muted:#7a6f60;--gold:#b7791f;--line:#dccfb6;--btn:#b7791f;--btnink:#fff;color-scheme:light dark}
-@media (prefers-color-scheme:dark){:root{--bg:#12161f;--panel:#1c2230;--panel2:#252d40;--ink:#f4efe6;--muted:#9aa4b5;--gold:#e8b44a;--line:#2f384d;--btn:#e8b44a;--btnink:#1a1408}}
+<style>:root{--bg:#f6f1e7;--panel:#fffdf8;--panel2:#efe7d6;--ink:#2a2219;--muted:#7a6f60;--gold:#b7791f;--line:#dccfb6;--btn:#b7791f;--btnink:#fff;color-scheme: dark}
+@media all{:root{--bg:#12161f;--panel:#1c2230;--panel2:#252d40;--ink:#f4efe6;--muted:#9aa4b5;--gold:#e8b44a;--line:#2f384d;--btn:#e8b44a;--btnink:#1a1408}}
 *{box-sizing:border-box}
 html,body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;-webkit-text-size-adjust:100%}
 h1,h2,h3{font-family:Georgia,"Times New Roman",serif;margin:.2em 0 .4em}
@@ -98,14 +98,15 @@ html,body{touch-action:manipulation}body.ingame{overflow:hidden;overscroll-behav
 .gm-act{display:flex;flex-direction:column;gap:6px;align-items:stretch;flex:1;max-width:190px}
 .gm #bAct{font-family:inherit;font-size:12px;height:calc(var(--s,66px) + 4px);min-height:66px;background:#c0392b;color:#fff;border:0;box-shadow:3px 3px 0 #000;touch-action:none;cursor:pointer;border-radius:0}
 .gm .tools{display:flex;gap:6px}.gm .tl{flex:1;font-size:20px;padding:6px 0;background:#3a3850;border:3px solid #000;cursor:pointer;touch-action:none;border-radius:0}
-.gm .tl.on{background:var(--gacc);box-shadow:0 0 0 2px #fff}.joy{display:none;flex:none;width:min(33vw,128px);height:min(33vw,128px);border-radius:50%;background:radial-gradient(#3a3850,#24223a);border:3px solid #000;position:relative;touch-action:none;box-shadow:3px 3px 0 #000}.joy i{position:absolute;left:30%;top:30%;width:40%;height:40%;border-radius:50%;background:#6a6890;box-shadow:2px 2px 0 #000}.joy span{position:absolute;bottom:-17px;left:0;right:0;text-align:center;font-size:9px;color:#b8b6d0}body.joymode .gm-pad{display:none}body.joymode .joy{display:block}body.joymode .gm-act{max-width:118px}#ctlBtn{font-family:inherit;font-size:9px;background:#3a3850;color:#fff;border:2px solid #000;padding:6px 8px;margin-left:6px;cursor:pointer}.gm-pts{margin-left:auto;font-size:11px;color:var(--gacc)}.tmap{margin:10px auto 4px;max-width:260px;border:3px solid #000;font-size:10px;line-height:1.35;text-align:center}.tmap div{padding:7px 6px}.tmap .g{background:#b3262e;color:#fff}.tmap .f{background:#3b6639;color:#e9ffe0}.tmap .w{background:#7a6a55;color:#fff3dc}.tmap .v{background:#cdbb94;color:#3a2a10}.tmap .a{background:#2a2840;color:#ffd970;padding:3px}
+.gm .tl.on{background:var(--gacc);box-shadow:0 0 0 2px #fff}@media (orientation:landscape) and (max-height:560px){#vGame:not([hidden]){display:grid!important;grid-template-columns:auto minmax(0,1fr) auto;grid-template-rows:auto auto auto minmax(0,1fr) auto;grid-template-areas:'hud hud hud' 'bar bar bar' 'hp hp hp' 'left stage right' 'left hint right';height:100vh;height:100dvh;gap:2px 8px;padding:4px 8px;box-sizing:border-box}#vGame .gm-hud{grid-area:hud}#vGame .gm-bar{grid-area:bar}#vGame .gm-hp{grid-area:hp}#vGame .gm-stage{grid-area:stage;min-height:0}#vGame .gm-hint{grid-area:hint}#vGame .gm-ctl{display:contents}#vGame #joyL,#vGame .gm-pad{grid-area:left;align-self:center}#vGame .gm-act{grid-area:right;align-self:start}#vGame #joyR{grid-area:right;align-self:end;margin-bottom:16px}#vGame .joy{width:min(34vh,120px);height:min(34vh,120px)}}.joy{display:none;flex:none;width:min(33vw,128px);height:min(33vw,128px);border-radius:50%;background:radial-gradient(#3a3850,#24223a);border:3px solid #000;position:relative;touch-action:none;box-shadow:3px 3px 0 #000}.joy i{position:absolute;left:30%;top:30%;width:40%;height:40%;border-radius:50%;background:#6a6890;box-shadow:2px 2px 0 #000}.joy span{position:absolute;bottom:-17px;left:0;right:0;text-align:center;font-size:9px;color:#b8b6d0}body.joymode .gm-pad{display:none}body.joymode .joy{display:block}body.joymode .gm-act{max-width:118px}#ctlBtn{font-family:inherit;font-size:9px;background:#3a3850;color:#fff;border:2px solid #000;padding:6px 8px;margin-left:6px;cursor:pointer}.gm-pts{margin-left:auto;font-size:11px;color:var(--gacc)}.tmap{margin:10px auto 4px;max-width:260px;border:3px solid #000;font-size:10px;line-height:1.35;text-align:center}.tmap div{padding:7px 6px}.tmap .g{background:#b3262e;color:#fff}.tmap .f{background:#3b6639;color:#e9ffe0}.tmap .w{background:#7a6a55;color:#fff3dc}.tmap .v{background:#cdbb94;color:#3a2a10}.tmap .a{background:#2a2840;color:#ffd970;padding:3px}
 @media (max-height:640px){.gm-pad{--s:min(15vw,50px)}.gm #bAct{min-height:50px}}
 
 .gm-hp{display:flex;align-items:center;gap:8px;font-size:7px;color:var(--gmuted)}
 .gm-hp #hearts{display:flex;gap:4px}.gm-hp i{display:block;width:16px;height:12px;background:#ef4b4b;border:2px solid #000}.gm-hp i.off{background:#2a2840}
-.gm-down{position:absolute;top:34%;left:6px;right:6px;text-align:center;background:rgba(120,10,10,.82);color:#fff;border:3px solid #000;padding:10px;font-size:8px;line-height:1.8;pointer-events:none;z-index:3}
+.gm-down{position:absolute;top:24%;left:6px;right:6px;text-align:center;background:rgba(120,10,10,.88);color:#fff;border:3px solid #000;padding:12px;font-size:10px;line-height:1.8;pointer-events:none;z-index:3}.gm-down b{display:block;font-size:38px;line-height:1.1;margin:6px 0;color:#ffd23f}
 .gm-down.hidden{display:none}
-</style></head>
+.tcard .chip[draggable]{cursor:grab}.tcard .chip.dragging{opacity:.4}.tcard.dropok{outline:3px dashed var(--c);outline-offset:3px}.dndhint{margin:2px 0 8px}:root{--bg:#0E1B2B;color-scheme:dark}</style><style>/* same navy as the other games */html,body,.gm{background-color:#0E1B2B!important}</style>
+</head>
 <body><div id="app"></div>
 <script>//---------------------------------------------------------------------
 //
@@ -2415,7 +2416,7 @@ var BY0 = 3, BY1 = 16;                            // rows where blocks may be pl
 var BHP = 6, VMAX = 20;
 var DX = [1, 0, -1, 0], DY = [0, 1, 0, -1];       // facing: 0 east, 1 south, 2 west, 3 north
 var ROCKS = [[3, 6], [7, 6], [11, 6], [5, 10], [9, 10]];
-var PREP_MS = 60000, REST_MS = 25000, DOWN_MS = 15000, GRACE_MS = 1200, PHP = 5;
+var PREP_MS = 30000, REST_MS = 15000, DOWN_MS = 10000, GRACE_MS = 1200, PHP = 5;
 
 var STATIC = new Uint8Array(MW * MH);
 (function () {
@@ -2428,10 +2429,10 @@ var EN = {
   d: { hp: 1,  step: 1500, dmg: 1, atk: 1100, reach: 1, nm: 'Doubt' },
   f: { hp: 1,  step: 800,  dmg: 1, atk: 1300, reach: 1, nm: 'Fear' },
   p: { hp: 6,  step: 2300, dmg: 2, atk: 1400, reach: 1, nm: 'Pride' },
-  m: { hp: 16, step: 2800, dmg: 3, atk: 1500, reach: 2, nm: 'Mists of Darkness' }
+  m: { hp: 16, step: 2800, dmg: 2, atk: 1500, reach: 1, nm: 'Mists of Darkness' }   /* bosses only hit the square right next to them */
 };
-/* wd: wall damage per enemy hit (walls have 6 points: easy falls in 3 hits, normal in 2, hard in 1); bh: hits to defeat a basic enemy; r: enemies per player in the biggest wave */
-var DIFF = { easy: { n: 0.7, s: 1.2, h: 1, wd: 2, bh: [1, 1], r: 2 }, normal: { n: 1, s: 1, h: 1, wd: 3, bh: [1, 1], r: 3.5 }, hard: { n: 1.3, s: 0.85, h: 1.3, wd: 6, bh: [2, 3], r: 5 } };
+/* wd: wall damage per enemy hit (walls have 6 points: easy and normal fall in 3 hits, hard in 2); bh: hits to defeat a basic enemy; r: enemies per player in the biggest wave */
+var DIFF = { easy: { n: 0.7, s: 1.2, h: 1, wd: 2, bh: [1, 1], r: 2 }, normal: { n: 1, s: 1, h: 1, wd: 2, bh: [1, 1], r: 3.5 }, hard: { n: 1.3, s: 0.85, h: 1.3, wd: 3, bh: [2, 3], r: 5 } };
 
 function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
 function rng(seed) { return function () { seed |= 0; seed = seed + 0x6D2B79F5 | 0; var t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
@@ -2445,7 +2446,7 @@ function nearVillage(x, y) { return isVillage(x + 1, y) || isVillage(x - 1, y) |
 function newTeam(id, opts) {
   opts = opts || {};
   return {
-    id: id, ph: 'prep', pr: opts.prepMs || PREP_MS, wv: 0, nw: opts.waves || 6, cl: 0, vh: VMAX, vm: VMAX, k: 0,
+    id: id, ph: 'prep', pr: opts.prepMs || PREP_MS, rm: opts.restMs || REST_MS, wt: 0, wv: 0, nw: opts.waves || 6, cl: 0, vh: VMAX, vm: VMAX, k: 0,
     wall: new Uint8Array(AW * AH), en: [], eid: 1, q: [], qt: 0, ev: [], evn: 0, ak: {}, sn: {}, gr: {}, pl: {}, ps: {},
     diff: DIFF[opts.diff || 'normal'], dirty: true, dist: null, fw: 0, t: 0, rnd: opts.rnd || Math.random
   };
@@ -2508,7 +2509,7 @@ function waveList(T) {
   return list;
 }
 function startWave(T) {
-  T.wv++; T.q = waveList(T); T.qt = 2200; T.ph = 'wave'; T.pr = 0;
+  T.wv++; T.q = waveList(T); T.qt = 2200; T.ph = 'wave'; T.pr = 0; T.wt = 0;
   say(T, 'Wave ' + T.wv + ' of ' + T.nw + ' is coming');
 }
 function spawnOne(T, type) {
@@ -2532,6 +2533,7 @@ function tick(T, dt) {
   if (T.ph === 'fallen' || T.ph === 'won') return;
   if (T.dirty || !T.dist) computeFlow(T);
   if (T.ph === 'prep' || T.ph === 'rest') { T.pr -= dt; if (T.pr <= 0) startWave(T); return; }
+  T.wt = (T.wt || 0) + dt;
 
   T.qt -= dt;
   if (T.q.length && T.qt <= 0) { if (spawnOne(T, T.q[0])) T.q.shift(); T.qt = Math.max(550, 1700 - T.wv * 90); }
@@ -2552,7 +2554,7 @@ function tick(T, dt) {
     var wi = widx(nx[0], nx[1]), h = T.wall[wi];
     if (h > 0) {
       e.att = 1;
-      if (e.at <= 0) { e.at = st.atk; T.wall[wi] = Math.max(0, h - st.dmg * (T.diff.wd || 1)); T.dirty = true; if (!T.wall[wi]) say(T, 'A block of the wall fell'); }
+      if (e.at <= 0) { e.at = st.atk; T.wall[wi] = Math.max(0, h - (T.diff.wd || 2)); T.dirty = true; if (!T.wall[wi]) say(T, 'A block of the wall fell'); }
     } else if (e.mv <= 0) { e.x = nx[0]; e.y = nx[1]; e.mv = st.step * T.diff.s; }
   }
   if (T.vh <= 0) { lose(T); return; }
@@ -2560,7 +2562,7 @@ function tick(T, dt) {
     T.cl++; T.vh = Math.min(T.vm, T.vh + 4);
     for (pid in T.pl) { T.pl[pid].hp = PHP; delete T.sn[pid]; }
     if (T.cl >= T.nw) { T.ph = 'won'; say(T, 'Every wave is cleared. The wall held'); }
-    else { T.ph = 'rest'; T.pr = REST_MS; say(T, 'Wave ' + T.wv + ' cleared. Repair the wall'); }
+    else { T.ph = 'rest'; T.pr = T.rm || REST_MS; say(T, 'Wave ' + T.wv + ' cleared. Repair the wall'); }
   }
 }
 
@@ -2577,7 +2579,7 @@ function act(T, a) {
     if (i === T.en.length) return 'miss';
     var e = T.en[i];
     if (Math.abs(e.x - p.x) + Math.abs(e.y - p.y) > (p.wp === 'bow' ? 7 : 3)) return 'far';
-    e.hp -= 1;
+    e.hp -= (p.wp === 'bow' ? 1 : 2);   /* the sword hits twice as hard as the bow */
     if (e.hp <= 0) { T.en.splice(i, 1); T.k++; ps.k++; }
     return 'hit';
   }
@@ -2735,6 +2737,7 @@ var SPR = null;
 function initSprites() {
   if (SPR) return;
   SPR = {
+    hit: sprite(['...y....', '.y.y.y..', '..yYy...', 'yyYWYyy.', '..yYy...', '.y.y.y..', '...y....', '........'], { y: '#ffd23f', Y: '#ff9f1c', W: '#ffffff' }),
     arrow: sprite(['........', '........', '.w....w.', '..w..w..', '...yy...', '..w..w..', '.w....w.', '........'], { w: '#f2f5ff', y: '#ffd23f' }),
     d: sprite(['..kkkk..', '.kkkkkk.', '.kRkkRk.', '.kkkkkk.', 'kkkkkkkk', 'kkkkkkkk', '.kk..kk.', '.k....k.'], { k: '#2e2147', R: '#ff4d4d' }),
     f: sprite(['k......k', 'kk.kk.kk', '.kkkkkk.', '.kRkkRk.', '..kkkk..', '.kk..kk.', 'k......k', '........'], { k: '#45225e', R: '#ffd23f' }),
@@ -2748,7 +2751,7 @@ var pSprites = {};
 function playerSprite(color) {
   return pSprites[color] || (pSprites[color] = sprite(['..hhhh..', '..ssss..', '..ssss..', '.cccccc.', 'cccccccc', '.cccccc.', '.cc..cc.', '.cc..cc.'], { h: '#3a2a1a', s: '#f2c9a0', c: color }));
 }
-var SCALE = { d: 0.78, f: 0.58, p: 0.98, m: 1.55, player: 0.85, hut: 1.0, gate: 1.1, arrow: 0.9 };
+var SCALE = { d: 0.78, f: 0.58, p: 0.98, m: 1.55, player: 0.85, hut: 1.0, gate: 1.1, arrow: 0.9, hit: 0.75 };
 
 var TOOL = {
   hammer: sprite(['................', '....hhhhhhh.....', '...hHHHHHHHh....', '...hHHHHHHHh....', '....hhhhhhh.....', '......bB........', '......bB........', '......bB........', '......bB........', '......bB........', '......bB........', '......bB........', '......bB........', '......bB........', '.....bBBb.......', '................'], { h: '#3d3f4d', H: '#aab1c0', b: '#5c3a1a', B: '#a8733a' }),
@@ -2769,7 +2772,7 @@ function create(ctx) {
     var map = W.map, MW = S.MW, MH = S.MH, px = W.vx, py = W.vy, a = W.va, x, y, half = CH / 2, fogD = 11;
     var dx = Math.cos(a), dy = Math.sin(a), plx = -dy * 0.66, ply = dx * 0.66;
     var rd0x = dx - plx, rd0y = dy - ply, rd1x = dx + plx, rd1y = dy + ply;
-    var fx0 = W.fx, fy0 = W.fy, tint = W.fkind || 0;
+    var fx0 = W.fx, fy0 = W.fy, tint = W.fkind || 0, rng = W.rng;
 
     for (y = 0; y < CH; y++) {
       var p = y - half; if (p === 0) p = 0.5;
@@ -2787,6 +2790,7 @@ function create(ctx) {
           else if (by <= 2) { r2 = ck ? 82 : 72; g2 = ck ? 46 : 40; b2 = ck ? 70 : 62; }
           else { r2 = ck ? 70 : 62; g2 = ck ? 108 : 98; b2 = ck ? 64 : 58; }
           if (tint && bx === fx0 && by === fy0) { var m = 0.5; r2 = r2 * (1 - m) + (tint === 1 ? 255 : 255) * m; g2 = g2 * (1 - m) + (tint === 1 ? 214 : 70) * m; b2 = b2 * (1 - m) + (tint === 1 ? 64 : 70) * m; }
+          else if (rng && rng[by * MW + bx]) { r2 = r2 * 0.5 + 255 * 0.5; g2 = g2 * 0.5 + 96 * 0.5; b2 = b2 * 0.5 + 64 * 0.5; }   /* weapon range glows red-orange */
           put(i0 + x, r2, g2, b2, f);
         }
       }
@@ -3018,7 +3022,7 @@ function pickTeam(code, t) {
     '<p class="muted small" style="margin-top:.8em">Pick your team</p><div class="teams">' +
     teams.map(function (tm) { return '<button class="teamBtn" data-t="' + esc(tm.id) + '" style="--c:' + esc(tm.color) + '" type="button"><span class="dot"></span>' + esc(tm.name) + '</button>'; }).join('') +
     '</div><p class="muted small" style="margin-top:.8em">Pick your weapon (you keep it for the whole game)</p><div class="teams">' +
-    '<button class="teamBtn wpBtn on" data-w="sword" style="--c:#c0392b" type="button">&#9876;&#65039; Sword: close range, quick</button>' +
+    '<button class="teamBtn wpBtn on" data-w="sword" style="--c:#c0392b" type="button">&#9876;&#65039; Sword: close range, hits twice as hard</button>' +
     '<button class="teamBtn wpBtn" data-w="bow" style="--c:#2e86de" type="button">&#127993; Bow: hits enemies far away</button></div>' +
     '<p class="err" id="jErr2"></p><button class="btn wide" id="jGo" type="button" disabled>Join</button></div>';
   ST.joinWp = 'sword';
@@ -3069,7 +3073,7 @@ function startGame() {
   var sy = S.VY - 1; ST.W = { cx: sx, cy: sy, d: 3, vx: sx + 0.5, vy: sy + 0.5, va: -Math.PI / 2, anim: null, bob: 0, wp: ST.wp };
   var wt = el.querySelector('.tl[data-tool="1"]'); if (wt) wt.innerHTML = ST.wp === 'bow' ? '&#127993;' : '&#9876;&#65039;';
   setTool(0); rebuildMap();
-  showOverlay('<h1>Hold the wall</h1><p>&#128296; Hammer: tap BUILD to place a block in front of you. Tap a cracked block to repair it.</p><p>&#9876;&#65039; Weapon: strike the darkness in front of you. The sword reaches 2 squares, the bow reaches 5. Both hit over the wall.</p><p>&#11014;&#65039; Hop: walk into a wall to hop up onto it, and keep walking to hop down. Stand on the wall and turn to keep building along it.</p><div class="tmap" aria-label="Map of the field"><div class="g">&#128997; RED WALL and DARK GATES (far end): enemies come in here</div><div class="a">&#11015; enemies march toward the village &#11015;</div><div class="f">Open field</div><div class="w">&#129521; BUILD YOUR WALL across the field, between the gates and the village</div><div class="f">You start here, facing the gates</div><div class="v">&#127968; VILLAGE: the huts in the back middle. Protect them!</div></div><p>Enemies block you and you block them. They can hurt you: you have 5 hearts. At zero you are knocked out and can only turn to look around until you get back up.</p><p>Keep enemies out of the village.</p>' +
+  showOverlay('<h1>Hold the wall</h1><p>&#128296; Hammer: tap BUILD to place a block in front of you. Tap a cracked block to repair it.</p><p>&#9876;&#65039; Weapon: strike the darkness in front of you. The sword reaches 2 squares and hits twice as hard; the bow reaches 5. Your range glows on the ground, and HIT! shows when you land one.</p><p>&#11014;&#65039; Hop: walk into a wall to hop up onto it, and keep walking to hop down. Stand on the wall and turn to keep building along it.</p><div class="tmap" aria-label="Map of the field"><div class="g">&#128997; RED WALL and DARK GATES (far end): enemies come in here</div><div class="a">&#11015; enemies march toward the village &#11015;</div><div class="f">Open field</div><div class="w">&#129521; BUILD YOUR WALL across the field, between the gates and the village</div><div class="f">You start here, facing the gates</div><div class="v">&#127968; VILLAGE: the huts in the back middle. Protect them!</div></div><p>Enemies block you and you block them. They can hurt you: you have 5 hearts. At zero you are knocked out and can only turn to look around until you get back up.</p><p>Keep enemies out of the village.</p>' +
     '<div class="verse"><span class="ref">Nehemiah 4:17</span>' + esc(WH.VERSES[0].t) + '</div><button class="btn primary" id="begin" type="button">Begin</button>');
   $('begin').onclick = function () { initAudio(); hideOverlay(); };
   requestAnimationFrame(frame);
@@ -3150,12 +3154,17 @@ function setTool(t) {
 function enemyAt(x, y) { for (var i in ST.en) if (ST.en[i].x === x && ST.en[i].y === y) return ST.en[i]; return null; }
 function wallHp(x, y) { var id = ST.map[y * S.MW + x]; return id >= 2 ? id - 1 : 0; }
 function stunned() { return now() < ST.stunUntil; }
+function passable(x, y) { return S.inField(x, y) && !S.isRock(x, y) && !enemyAt(x, y); }
 /* bow shots: an arrow flies out so players can see where the shot goes (stops at the first enemy, just before rock, or at 5 squares) */
 var ARROW_SPEED = 13;   // squares per second
 function launchArrow(W, t) {
   var dist = 5.4, i;
   for (i = 1; i <= 5; i++) { var x = W.cx + S.DX[W.d] * i, y = W.cy + S.DY[W.d] * i; if (!S.inField(x, y) || S.isRock(x, y)) { dist = i - 0.45; break; } if (enemyAt(x, y)) { dist = i; break; } }
   (ST.arrows = ST.arrows || []).push({ x0: W.cx + 0.5, y0: W.cy + 0.5, dx: S.DX[W.d], dy: S.DY[W.d], t0: t, dist: dist });
+}
+function hitSprites(t, out) {
+  ST.hits = (ST.hits || []).filter(function (h2) { return t < h2.at + 420; });
+  ST.hits.forEach(function (h2) { if (t < h2.at) return; var o = ST.en[h2.id]; if (o) o.fl = Math.max(o.fl || 0, t + 120); out.push({ x: (o ? o.rx : h2.x + 0.5), y: (o ? o.ry : h2.y + 0.5), kind: 'hit', spr: VIEW.SPR().hit, label: 'HIT!' }); });
 }
 function arrowSprites(t, out) {
   ST.arrows = (ST.arrows || []).filter(function (a) { return (t - a.t0) / 1000 * ARROW_SPEED < a.dist + 0.6; });
@@ -3165,20 +3174,23 @@ function arrowSprites(t, out) {
 function findTarget(W) { var reach = ST.wp === 'bow' ? 5 : 2, i, tg = null; for (i = 1; i <= reach && !tg; i++) { var x = W.cx + S.DX[W.d] * i, y = W.cy + S.DY[W.d] * i; if (S.isRock(x, y)) break; tg = enemyAt(x, y); } return tg; }
 function command(c) {
   var W = ST.W; if (!W || overlayOpen() || ST.over) return;
-  var mv = c === 'F' || c === 'K' || c === 'SL' || c === 'SR';
+  var mv = c === 'F' || c === 'K' || c === 'SL' || c === 'SR' || c === 'FL' || c === 'FR' || c === 'KL' || c === 'KR';
   if (stunned() && mv) return;
-  if (W.anim) { if (!mv) ST.queuedTurn = c; return; }   /* never lose a turn: run it as soon as the current animation ends */
+  if (W.anim) { if (!mv) ST.queuedTurn = c; return; }   /* held moves continue on their own when the step ends */   /* never lose a turn: run it as soon as the current animation ends */
   var t0 = now();
   if (mv) {
-    var dir = c === 'F' ? W.d : c === 'K' ? (W.d + 2) % 4 : c === 'SL' ? (W.d + 3) % 4 : (W.d + 1) % 4;
-    var nx = W.cx + S.DX[dir], ny = W.cy + S.DY[dir];
+    var fw = W.d, bk = (W.d + 2) % 4, lf = (W.d + 3) % 4, rt = (W.d + 1) % 4, parts = { F: [fw], K: [bk], SL: [lf], SR: [rt], FL: [fw, lf], FR: [fw, rt], KL: [bk, lf], KR: [bk, rt] }[c];
+    var mx = 0, my = 0; parts.forEach(function (q) { mx += S.DX[q]; my += S.DY[q]; });
+    var nx = W.cx + mx, ny = W.cy + my, diag = parts.length === 2;
+    /* a diagonal step needs at least one open side square, so nobody slips between two blocked corners */
+    if (diag && !passable(W.cx + mx, W.cy) && !passable(W.cx, W.cy + my)) { SND.miss(); return; }
     /* walking into a built wall hops up onto it: one square, so players can stand on the wall and keep building along it */
     var onWall = ST.map[W.cy * S.MW + W.cx] >= 2;
     if (S.inField(nx, ny) && ST.map[ny * S.MW + nx] >= 2 && !enemyAt(nx, ny)) {
-      W.anim = { t0: t0, dur: 300, fx: W.vx, fy: W.vy, tx: nx + 0.5, ty: ny + 0.5, fa: W.va, ta: W.va, jump: true }; W.cx = nx; W.cy = ny; SND.jump(); pushPos(); return;
+      W.anim = { t0: t0, dur: diag ? 360 : 300, fx: W.vx, fy: W.vy, tx: nx + 0.5, ty: ny + 0.5, fa: W.va, ta: W.va, jump: true }; W.cx = nx; W.cy = ny; SND.jump(); pushPos(); return;
     }
     if (!S.inField(nx, ny) || ST.map[ny * S.MW + nx] !== 0 || enemyAt(nx, ny)) { SND.miss(); return; }
-    W.anim = { t0: t0, dur: onWall ? 260 : 190, fx: W.vx, fy: W.vy, tx: nx + 0.5, ty: ny + 0.5, fa: W.va, ta: W.va, step: !onWall, jump: onWall }; W.cx = nx; W.cy = ny; if (onWall) SND.jump();
+    W.anim = { t0: t0, dur: (onWall ? 260 : 190) * (diag ? 1.3 : 1), fx: W.vx, fy: W.vy, tx: nx + 0.5, ty: ny + 0.5, fa: W.va, ta: W.va, step: !onWall, jump: onWall }; W.cx = nx; W.cy = ny; if (onWall) SND.jump();
   } else {
     var dd = c === 'L' ? 3 : c === 'R' ? 1 : 2, turn = c === 'L' ? -Math.PI / 2 : c === 'R' ? Math.PI / 2 : Math.PI;
     W.d = (W.d + dd) % 4; W.anim = { t0: t0, dur: c === 'B' ? 240 : 160, fx: W.vx, fy: W.vy, tx: W.vx, ty: W.vy, fa: W.va, ta: W.va + turn };
@@ -3220,6 +3232,7 @@ function doAct() {
   } else {
     ST.cdUntil = t + (ST.wp === 'bow' ? 650 : 400); ST.swingAt = t; var tg = findTarget(W);
     if (ST.wp === 'bow') launchArrow(W, t);
+    if (tg) (ST.hits = ST.hits || []).push({ id: tg.id, x: tg.x, y: tg.y, at: t + (ST.wp === 'bow' ? (Math.abs(tg.x - W.cx) + Math.abs(tg.y - W.cy)) / ARROW_SPEED * 1000 : 60) });
     if (tg) { send('s', 0, 0, +Object.keys(ST.en).filter(function (k2) { return ST.en[k2] === tg; })[0]); tg.fl = t + 170; tg.hp -= 1; if (tg.hp <= 0) SND.kill(); else SND.hit(); }
     else SND.miss();
   }
@@ -3234,7 +3247,7 @@ function frame(tn) {
   if (!W || !ST.st || !ST.map || !VIEWOBJ) return;
   if (W.anim) {
     var p = (t - W.anim.t0) / W.anim.dur, a = W.anim;
-    if (p >= 1) { W.vx = a.tx; W.vy = a.ty; W.va = a.ta; W.anim = null; W.bob = 0; var full = Math.PI * 2; W.va = ((W.va % full) + full) % full; if (W.va > Math.PI * 1.5) W.va -= full; if (ST.queuedTurn) { var qt = ST.queuedTurn; ST.queuedTurn = null; command(qt); } }
+    if (p >= 1) { W.vx = a.tx; W.vy = a.ty; W.va = a.ta; W.anim = null; W.bob = 0; var full = Math.PI * 2; W.va = ((W.va % full) + full) % full; if (W.va > Math.PI * 1.5) W.va -= full; if (ST.queuedTurn) { var qt = ST.queuedTurn; ST.queuedTurn = null; command(qt); } else if (ST.held) command(ST.held); }
     else { var e = p < 0.5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2; W.vx = a.fx + (a.tx - a.fx) * e; W.vy = a.fy + (a.ty - a.fy) * e; W.va = a.fa + (a.ta - a.fa) * e; W.bob = a.jump ? Math.round(Math.sin(p * Math.PI) * 18) : (a.step ? Math.round(Math.sin(p * Math.PI) * 3) : 0); }
   }
   var k = 1 - Math.exp(-dt * 9), id;
@@ -3244,7 +3257,8 @@ function frame(tn) {
   [[6, 16, 'hut'], [7, 15, 'hut'], [8, 16, 'hut'], [3, 1, 'gate'], [7, 1, 'gate'], [11, 1, 'gate']].forEach(function (d) { sprites.push({ x: d[0] + 0.5, y: d[1] + 0.5, kind: d[2], spr: VIEW.SPR()[d[2]] }); });
   for (id in ST.en) { var o2 = ST.en[id]; sprites.push({ x: o2.rx, y: o2.ry, kind: o2.t, spr: VIEW.SPR()[o2.t], flash: o2.fl > t, bar: o2.hp < o2.mhp ? Math.max(0, o2.hp) / o2.mhp : null }); }
   for (id in ST.mates) { var m2 = ST.mates[id]; sprites.push({ x: m2.rx, y: m2.ry, kind: 'player', spr: VIEW.playerSprite(MATECOL), label: m2.name }); }
-  arrowSprites(t, sprites);
+  arrowSprites(t, sprites); hitSprites(t, sprites);
+  var rng = null; if (ST.tool !== 0) { rng = {}; var reach = ST.wp === 'bow' ? 5 : 2; for (var ri = 1; ri <= reach; ri++) { var rx = W.cx + S.DX[W.d] * ri, ry = W.cy + S.DY[W.d] * ri; if (!S.inField(rx, ry) || S.isRock(rx, ry)) break; rng[ry * S.MW + rx] = 1; } }
   var fx = W.cx + S.DX[W.d], fy = W.cy + S.DY[W.d], fkind = 0, hint = '';
   if (ST.tool === 0) {
     if (S.inField(fx, fy) && !S.isRock(fx, fy) && !enemyAt(fx, fy) && wallHp(fx, fy) < S.BHP && fy >= S.BY0 && fy <= S.BY1 && !S.isVillage(fx, fy)) { fkind = 1; hint = wallHp(fx, fy) ? 'Cracked block: tap to repair' : 'Open ground: tap to build'; }
@@ -3252,7 +3266,7 @@ function frame(tn) {
   } else { var tg = findTarget(W); fkind = tg ? 2 : 0; hint = tg ? 'Enemy in range: strike!' : 'No enemy in range'; }
   if (ST.map[W.cy * S.MW + W.cx] >= 2) hint = 'On the wall. ' + hint;
   var sw = 0; if (t - ST.swingAt < 260) sw = (t - ST.swingAt) / 260;
-  VIEWOBJ.draw({ map: ST.map, vx: W.vx, vy: W.vy, va: W.va, sprites: sprites, tool: ST.tool + 1, wp: ST.wp, swing: sw, fx: fx, fy: fy, fkind: fkind, hurt: stunned() || now() < ST.hitUntil, bob: W.bob });
+  VIEWOBJ.draw({ map: ST.map, vx: W.vx, vy: W.vy, va: W.va, sprites: sprites, tool: ST.tool + 1, wp: ST.wp, rng: rng, swing: sw, fx: fx, fy: fy, fkind: fkind, hurt: stunned() || now() < ST.hitUntil, bob: W.bob });
   if (t - lastHud > 220) { lastHud = t; hud(hint); }
   pushPos(); if (t - ST.lastPush > 1500) pushPos(true);
   var vd = $('verse'); if (!vd.classList.contains('hidden') && t > ST.verseUntil) vd.classList.add('hidden');
@@ -3265,7 +3279,7 @@ function hud(hint) {
   $('hVil').textContent = s.vh; var bar = $('vbar'); bar.style.width = clamp(s.vh / s.vm * 100, 0, 100) + '%'; bar.style.background = s.vh > s.vm * 0.5 ? '#6fd36f' : (s.vh > s.vm * 0.25 ? '#f2c14e' : '#ef5a5a');
   var face = ['EAST', 'TOWARD VILLAGE', 'WEST', 'TOWARD ENEMIES'][ST.W.d];
   var dn = $('down'), left2 = Math.ceil((ST.stunUntil - t) / 1000);
-  if (stunned()) { dn.innerHTML = 'KNOCKED OUT<br>You can turn and look around.<br>Back up in ' + Math.max(1, left2) + 's, or when the wave is cleared'; dn.classList.remove('hidden'); } else dn.classList.add('hidden');
+  if (stunned()) { dn.innerHTML = 'KNOCKED OUT!<b>' + Math.max(1, left2) + '</b>Back in the fight in ' + Math.max(1, left2) + (left2 === 1 ? ' second' : ' seconds') + '.<br>You can turn and look around.'; dn.classList.remove('hidden'); } else dn.classList.add('hidden');
   var mp = (ST.st && ST.st.pp && ST.st.pp[ST.pid]) || 0; if ($('pts')) $('pts').textContent = mp + (mp === 1 ? ' pt' : ' pts');
   var hs = String(ST.hp); if (hs !== ST.heartSig) { ST.heartSig = hs; var h = '', q; for (q = 0; q < S.PHP; q++) h += '<i class="' + (q < ST.hp ? '' : 'off') + '"></i>'; $('hearts').innerHTML = h; }
   $('hint').textContent = stunned() ? 'KNOCKED OUT. Turn to look around.' : (s.pa ? 'Paused by teacher' : (t - ST.recvAt > 6000 ? 'Waiting for the teacher screen...' : face + ' | ' + hint));
@@ -3274,8 +3288,8 @@ function hud(hint) {
 /* ---------- Controls ---------- */
 Array.prototype.forEach.call(el.querySelectorAll('.dp'), function (b) {
   var c = b.getAttribute('data-c'), iv = null;
-  function stop() { if (iv) clearInterval(iv); iv = null; b.classList.remove('on'); }
-  b.addEventListener('pointerdown', function (e) { e.preventDefault(); initAudio(); b.classList.add('on'); command(c); if (iv) clearInterval(iv); iv = setInterval(function () { command(c); }, 100); });
+  function stop() { if (iv) clearInterval(iv); iv = null; b.classList.remove('on'); if (ST.held === c) ST.held = null; }
+  b.addEventListener('pointerdown', function (e) { e.preventDefault(); initAudio(); b.classList.add('on'); if (c === 'F') ST.held = 'F'; command(c); if (iv) clearInterval(iv); iv = setInterval(function () { command(c); }, 100); });
   ['pointerup', 'pointerleave', 'pointercancel'].forEach(function (ev) { b.addEventListener(ev, stop); });
   b.addEventListener('contextmenu', function (e) { e.preventDefault(); });
 });
@@ -3297,9 +3311,11 @@ document.addEventListener('keydown', function (e) {
   function joystick(id, map, rate, horiz) {
     var j = $(id); if (!j) return; var k = j.querySelector('i'), a = null, iv = null, last = null;
     /* the turn stick favors left and right, so a slightly diagonal push still turns */
-    function dirOf(dx, dy) { var ax = Math.abs(dx), ay = Math.abs(dy); if (Math.hypot(dx, dy) < 14) return null; if (horiz ? ax >= ay * 0.7 : ax > ay) return dx > 0 ? 'r' : 'l'; return dy > 0 ? 'd' : 'u'; }
+    function dirOf(dx, dy) { var ax = Math.abs(dx), ay = Math.abs(dy); if (Math.hypot(dx, dy) < 14) return null;
+      if (!horiz) { var s8 = Math.round(Math.atan2(dy, dx) / (Math.PI / 4)); return ['r', 'dr', 'd', 'dl', 'l', 'ul', 'u', 'ur'][(s8 + 8) % 8]; }   /* the move stick has 8 directions, diagonals included */
+      if (ax >= ay * 0.7) return dx > 0 ? 'r' : 'l'; return dy > 0 ? 'd' : 'u'; }
     function fire() { var c = map[last]; if (a && c) command(c); }
-    function setDir(d) { if (d === last) return; last = d; clearInterval(iv); iv = null; if (d && map[d]) { fire(); iv = setInterval(fire, rate); } }
+    function setDir(d) { if (d === last) return; last = d; clearInterval(iv); iv = null; if (!horiz) ST.held = (d && map[d]) || null; if (d && map[d]) { fire(); iv = setInterval(fire, rate); } }
     function move(e) { if (!a || e.pointerId !== a.id) return; var dx = e.clientX - a.cx, dy = e.clientY - a.cy, r = j.offsetWidth * 0.3, d = Math.hypot(dx, dy); setDir(dirOf(dx, dy)); if (d > r) { dx *= r / d; dy *= r / d; } k.style.transform = 'translate(' + dx + 'px,' + dy + 'px)'; }
     function end(e) { if (a && e && e.pointerId !== a.id) return; a = null; setDir(null); k.style.transform = ''; }
     j.addEventListener('pointerdown', function (e) { e.preventDefault(); initAudio(); try { j.setPointerCapture(e.pointerId); } catch (x) {} var r = j.getBoundingClientRect(); a = { cx: r.left + r.width / 2, cy: r.top + r.height / 2, id: e.pointerId }; last = null; move(e); });
@@ -3307,7 +3323,7 @@ document.addEventListener('keydown', function (e) {
     ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(function (ev) { j.addEventListener(ev, end); });
     j.addEventListener('contextmenu', function (e) { e.preventDefault(); });
   }
-  joystick('joyL', { u: 'F', d: 'K', l: 'SL', r: 'SR' }, 150, false);
+  joystick('joyL', { u: 'F', d: 'K', l: 'SL', r: 'SR', ul: 'FL', ur: 'FR', dl: 'KL', dr: 'KR' }, 150, false);
   joystick('joyR', { l: 'L', r: 'R', d: 'B' }, 420, true);
   /* joysticks are the default; a phone stays on buttons only after a student picks BUTTON CONTROLS */
   var on = true; try { on = localStorage.getItem('hold_ctl') !== 'buttons'; } catch (e) {}
@@ -3331,7 +3347,7 @@ WH.mountHost = function (el, db, opts) {
 'use strict';
 opts = opts || {};
 var S = SIM, esc = WH.esc, now = WH.now, store = opts.store || WH.safeStore();
-var H = { code: '', teams: [], players: {}, sim: {}, state: 'lobby', waves: 6, diff: 'normal', paused: false, last: 0, busy: false, n: 0, timer: null, sig: '', startedAt: 0, feed: [], lastEv: {}, built: '', bots: 0 };
+var H = { code: '', teams: [], players: {}, sim: {}, state: 'lobby', waves: 4, prep: 30, diff: 'normal', paused: false, last: 0, busy: false, n: 0, timer: null, sig: '', startedAt: 0, feed: [], lastEv: {}, built: '', bots: 0 };
 var banner = null, bannerT = null;
 
 el.innerHTML = '<div class="tv" id="tv"></div><div class="banner" id="banner"></div>';
@@ -3356,7 +3372,7 @@ function init() {
     var age = now() - (t && t.meta ? (t.meta.startedAt || t.meta.created || 0) : 0);
     /* only reopen a saved room if it is recent: a game started in the last 45 minutes, or a lobby from the last 3 hours */
     if (!t || !t.meta || t.meta.state === 'over' || (t.meta.state === 'playing' && age > 45 * 60000) || (t.meta.state !== 'playing' && age > 3 * 3600000)) return newGame();
-    H.code = c; H.waves = t.meta.waves || 6; H.diff = t.meta.diff || 'normal';
+    H.code = c; H.waves = t.meta.waves || 4; H.prep = t.meta.prep || 30; H.diff = t.meta.diff || 'normal';
     if (opts.onCode) opts.onCode(c);
     if (t.meta.state === 'playing') { resume(t); } else {
       /* reopening a saved room: clear out test players so the lobby never starts with them (real students stay) */
@@ -3450,7 +3466,7 @@ function start() {
     var drop = H.teams.filter(function (tm) { return !(by[tm.id] || []).length; });
     return Promise.all(drop.map(function (tm) { return db.del(H.code + '/teams/' + tm.id); })).then(function () {
       H.teams = full; H.sim = {};
-      full.forEach(function (tm) { var T = S.newTeam(tm.id, { waves: H.waves, diff: H.diff, prepMs: opts.prepMs }); H.sim[tm.id] = T; by[tm.id].forEach(function (k) { S.addPlayer(T, k, H.players[k].name, H.players[k].bot, null, H.players[k].wp); }); });
+      full.forEach(function (tm) { var T = S.newTeam(tm.id, { waves: H.waves, diff: H.diff, prepMs: opts.prepMs || (H.prep || 30) * 1000, restMs: Math.max(10, Math.round((H.prep || 30) * 0.6)) * 1000 }); H.sim[tm.id] = T; by[tm.id].forEach(function (k) { S.addPlayer(T, k, H.players[k].name, H.players[k].bot, null, H.players[k].wp); }); });
       H.state = 'playing'; H.startedAt = now(); H.last = now(); H.paused = false; H.n = 0; H.feed = []; H.lastEv = {}; H.built = '';
       return db.patch(H.code + '/meta', { state: 'playing', startedAt: H.startedAt, waves: H.waves, diff: H.diff });
     }).then(function () { clearTimeout(H.timer); renderPlay(); loop(); });
@@ -3459,16 +3475,18 @@ function start() {
 function renderLobby() {
   var by = {}; Object.keys(H.players).forEach(function (k) { (by[H.players[k].team] = by[H.players[k].team] || []).push(Object.assign({ id: k }, H.players[k])); });
   var total = Object.keys(H.players).length, link = WH.baseUrl() + '?play=' + H.code;
-  var mins = { 4: 7, 6: 10, 8: 13 };
+  if (!H.waves) H.waves = 4; if (!H.prep) H.prep = 30;
+  var mins = { 4: Math.round(2 + H.prep / 15), 6: Math.round(4 + H.prep / 10), 8: Math.round(5 + H.prep / 8) };
   root.innerHTML = '<div class="lobby"><div><h1>Hold the Wall</h1><p class="sub">Nehemiah 4:17. Build with one hand, hold a weapon in the other.</p>' +
     '<div class="qrbox">' + (opts.noQr ? '' : WH.qrSvg(link)) + '</div><div class="codebox">Code <b>' + esc(H.code) + '</b></div><p class="muted small">Scan with your phone camera, or open the page and type the code</p></div>' +
     '<div><div class="lobTop"><h2>Teams (' + total + ' players)</h2><div class="btns"><button class="btn alt" data-act="addteam" type="button">Add team</button><button class="btn alt" data-act="bots" type="button">Add test players</button><button class="btn alt" data-act="clearbots" type="button">Remove test players</button></div></div>' +
-    '<div class="tgrid">' + H.teams.map(function (tm) {
+    '<p class="muted small dndhint">Drag a name onto another team to move it, or tap a name to move it to the next team.</p><div class="tgrid">' + H.teams.map(function (tm) {
       var ps = by[tm.id] || [];
-      return '<div class="tcard" style="--c:' + esc(tm.color) + '"><div class="thead"><span class="dot"></span><input class="tname" data-team="' + esc(tm.id) + '" value="' + esc(tm.name) + '" maxlength="14"><button class="x" data-act="rmteam" data-team="' + esc(tm.id) + '" title="Remove team" type="button">&times;</button></div><div class="chips">' +
-        (ps.length ? ps.map(function (p) { return '<button class="chip' + (p.bot ? ' bot' : '') + '" data-act="cycle" data-pid="' + esc(p.id) + '" title="Tap to move to the next team" type="button">' + esc(p.name) + '</button>'; }).join('') : '<span class="muted small">Waiting for players</span>') + '</div></div>';
+      return '<div class="tcard" data-team="' + esc(tm.id) + '" style="--c:' + esc(tm.color) + '"><div class="thead"><span class="dot"></span><input class="tname" data-team="' + esc(tm.id) + '" value="' + esc(tm.name) + '" maxlength="14"><button class="x" data-act="rmteam" data-team="' + esc(tm.id) + '" title="Remove team" type="button">&times;</button></div><div class="chips">' +
+        (ps.length ? ps.map(function (p) { return '<button class="chip' + (p.bot ? ' bot' : '') + '" draggable="true" data-act="cycle" data-pid="' + esc(p.id) + '" title="Drag to another team, or tap to move to the next team" type="button">' + esc(p.name) + '</button>'; }).join('') : '<span class="muted small">Waiting for players</span>') + '</div></div>';
     }).join('') + '</div>' +
     '<div class="sizeRow"><span class="muted">Waves:</span> ' + [4, 6, 8].map(function (n) { return '<button class="btn alt' + (n === H.waves ? ' sel' : '') + '" data-act="waves" data-n="' + n + '" type="button">' + n + ' (about ' + mins[n] + ' min)</button>'; }).join(' ') + '</div>' +
+    '<div class="sizeRow"><span class="muted">Build time:</span> ' + [20, 30, 45, 60].map(function (n) { return '<button class="btn alt' + (n === H.prep ? ' sel' : '') + '" data-act="prep" data-n="' + n + '" type="button">' + n + ' sec</button>'; }).join(' ') + ' <span class="muted small">before wave 1 (repair time between waves is a bit shorter)</span></div>' +
     '<div class="sizeRow"><span class="muted">Difficulty:</span> ' + ['easy', 'normal', 'hard'].map(function (d) { return '<button class="btn alt' + (d === H.diff ? ' sel' : '') + '" data-act="diff" data-d="' + d + '" type="button">' + d.charAt(0).toUpperCase() + d.slice(1) + '</button>'; }).join(' ') + '</div>' +
     '<div class="startRow"><button class="btn big" data-act="start" type="button"' + (total ? '' : ' disabled') + '>Start game</button><span class="muted">Each team gets its own wall and village. First 60 seconds are for building.</span></div>' +
     '<div class="note"><b>How it plays:</b> students walk in first person, build the wall block by block with the hammer, and fight enemies with the weapon they picked (sword or bow). Walk into a wall to hop up onto it, then keep walking to hop down. Darkness comes in waves from the dark gates at the far end; keep it away from the village huts in the back middle.</div></div></div>';
@@ -3483,14 +3501,15 @@ function drawArena(cv, T, tm) {
     var edge = S.STATIC[y * S.MW + x] === 1;
     ctx.fillStyle = edge ? (y === 0 ? '#e03131' : '#4b5063') : (S.isVillage(x, y) ? '#cdbb94' : (y <= 2 ? '#4a2c46' : ((x + y) % 2 ? '#41703f' : '#3b6639')));
     ctx.fillRect(x * CS, y * CS, CS, CS);
-    if (!edge && x >= 1 && x <= S.AW && y >= 1 && y <= S.AH) { var h = T.wall[S.widx(x, y)]; if (h) { ctx.fillStyle = ['', '#9a4a3a', '#b5804a', '#c89c63', '#e0bf86'][h]; ctx.fillRect(x * CS + 1, y * CS + 2, CS - 2, CS - 4); } }
+    if (!edge && x >= 1 && x <= S.AW && y >= 1 && y <= S.AH) { var h = T.wall[S.widx(x, y)]; if (h) { ctx.fillStyle = ['', '#9a4a3a', '#b5804a', '#c89c63', '#e0bf86'][Math.max(1, Math.min(4, Math.ceil(h * 4 / S.BHP)))]; ctx.fillRect(x * CS + 1, y * CS + 2, CS - 2, CS - 4); } }
   }
   T.en.forEach(function (e) { var r = e.t === 'm' ? 0.75 : e.t === 'p' ? 0.45 : e.t === 'f' ? 0.25 : 0.33; ctx.fillStyle = e.t === 'm' ? '#14121f' : e.t === 'f' ? '#d5409a' : e.t === 'p' ? '#6a2f86' : '#2e2147'; ctx.strokeStyle = '#ff4d4d'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc((e.x + 0.5) * CS, (e.y + 0.5) * CS, r * CS, 0, 6.3); ctx.fill(); ctx.stroke(); });
   for (var k in T.pl) { var p = T.pl[k]; ctx.fillStyle = tm.color; ctx.strokeStyle = T.sn[k] ? '#ff4d4d' : '#fff'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc((p.x + 0.5) * CS, (p.y + 0.5) * CS, CS * 0.32, 0, 6.3); ctx.fill(); ctx.stroke(); }
 }
 function phaseText(T) {
-  if (T.ph === 'prep') return 'Building: ' + WH.fmt(T.pr); if (T.ph === 'rest') return 'Repairing: ' + WH.fmt(T.pr);
-  if (T.ph === 'wave') return 'Wave ' + T.wv + ': ' + (T.q.length + T.en.length) + ' enemies left'; if (T.ph === 'won') return 'Victory!'; return 'Fell on wave ' + T.fw;
+  var left = Math.max(0, T.nw - T.cl), wl = '  |  ' + left + (left === 1 ? ' wave left' : ' waves left');
+  if (T.ph === 'prep') return 'Build time: wave 1 of ' + T.nw + ' starts in ' + WH.fmt(T.pr) + wl; if (T.ph === 'rest') return 'Repair time: wave ' + (T.wv + 1) + ' of ' + T.nw + ' starts in ' + WH.fmt(T.pr) + wl;
+  if (T.ph === 'wave') return 'Wave ' + T.wv + ' of ' + T.nw + ': ' + (T.q.length + T.en.length) + ' enemies left, ' + WH.fmt(T.wt || 0) + ' in' + wl; if (T.ph === 'won') return 'Victory!'; return 'Fell on wave ' + T.fw;
 }
 function renderPlay() {
   var rk = ranked(), sig = H.teams.map(function (t) { return t.id; }).join(',');
@@ -3508,7 +3527,7 @@ function renderPlay() {
     card.querySelector('[data-p]').textContent = phaseText(T);
     var v = card.querySelector('[data-v]'); v.style.width = WH.clamp(T.vh / T.vm * 100, 0, 100) + '%'; v.style.background = T.vh > T.vm * 0.5 ? '#6fd36f' : (T.vh > T.vm * 0.25 ? '#f2c14e' : '#ef5a5a');
     var blocks = 0; for (var q = 0; q < T.wall.length; q++) if (T.wall[q]) blocks++;
-    card.querySelector('[data-t]').textContent = 'Village ' + Math.max(0, T.vh) + '/' + T.vm + '  |  Blocks ' + blocks + '  |  Defeated ' + T.k + '  |  Players ' + S.nPlayers(T) + (Object.keys(T.sn).length ? '  |  Down ' + Object.keys(T.sn).length : '');
+    card.querySelector('[data-t]').textContent = 'Village ' + Math.max(0, T.vh) + '/' + T.vm + '  |  Blocks ' + blocks + '  |  Defeated ' + T.k + '  |  Players ' + S.nPlayers(T) + (Object.keys(T.sn).length ? '  |  Knocked out: ' + Object.keys(T.sn).map(function (k) { return (T.pl[k] ? T.pl[k].name : '') + ' ' + Math.ceil(T.sn[k] / 1000) + 's'; }).join(', ') : '');
     card.classList.toggle('dead', T.ph === 'fallen'); card.classList.toggle('won', T.ph === 'won');
     drawArena(card.querySelector('canvas'), T, r.tm);
   });
@@ -3517,6 +3536,14 @@ function renderPlay() {
   var pb = root.querySelector('#pauseBtn'); if (pb) pb.textContent = H.paused ? 'Resume' : 'Pause';
   var fd = root.querySelector('#feed'); if (fd) fd.innerHTML = H.feed.slice(0, 5).map(function (f) { return '<div class="frow"><span class="dot" style="background:' + esc(f.c) + '"></span>' + esc(f.t) + '</div>'; }).join('') || '<span class="muted">Activity will show here</span>';
 }
+
+  /* drag a player's name onto another team card (tapping a name still moves it to the next team) */
+  var dragPid = null;
+  function dndClear() { [].forEach.call(document.querySelectorAll('.chip.dragging, .tcard.dropok'), function (x) { x.classList.remove('dragging'); x.classList.remove('dropok'); }); }
+  document.addEventListener('dragstart', function (e) { var c = e.target && e.target.closest && e.target.closest('.tcard .chip[data-pid]'); if (!c) return; dragPid = c.getAttribute('data-pid'); try { e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', dragPid); } catch (x) {} c.classList.add('dragging'); });
+  document.addEventListener('dragend', function () { dragPid = null; dndClear(); });
+  document.addEventListener('dragover', function (e) { var tc = dragPid && e.target && e.target.closest && e.target.closest('.tcard[data-team]'); if (!tc) return; e.preventDefault(); try { e.dataTransfer.dropEffect = 'move'; } catch (x) {} [].forEach.call(document.querySelectorAll('.tcard.dropok'), function (x) { if (x !== tc) x.classList.remove('dropok'); }); tc.classList.add('dropok'); });
+  document.addEventListener('drop', function (e) { var tc = dragPid && e.target && e.target.closest && e.target.closest('.tcard[data-team]'); if (!tc) return; e.preventDefault(); var pid = dragPid, tid = tc.getAttribute('data-team'); dragPid = null; dndClear(); db.patch(H.code + '/players/' + pid, { team: tid }).then(function () { if (typeof refresh === 'function') refresh(); else if (typeof H !== 'undefined') { H.sig = ''; } }); });
 function topPlayers(n) {
   var L = [];
   H.teams.forEach(function (tm) { var T = H.sim[tm.id]; if (!T) return; for (var k in T.ps) { var p = T.ps[k]; L.push({ n: p.name, c: tm.color, b: p.b || 0, k: p.k || 0, pts: (p.b || 0) + 2 * (p.k || 0) }); } });
@@ -3564,6 +3591,7 @@ el.addEventListener('click', function (e) {
     var gone = {}; Object.keys(H.players).forEach(function (k) { var p = H.players[k]; if (p && (p.bot || /^bot/.test(k) || /^Practice \d+$/.test(p.name || ''))) { gone[k] = null; delete H.players[k]; } });
     H.sig = ''; (Object.keys(gone).length ? db.patch(H.code + '/players', gone) : Promise.resolve()).then(refresh);
   } else if (a === 'waves') { H.waves = +b.getAttribute('data-n'); H.sig = ''; db.patch(H.code + '/meta', { waves: H.waves }).then(refresh); }
+  else if (a === 'prep') { H.prep = +b.getAttribute('data-n'); H.sig = ''; db.patch(H.code + '/meta', { prep: H.prep }).then(refresh); }
   else if (a === 'diff') { H.diff = b.getAttribute('data-d'); H.sig = ''; db.patch(H.code + '/meta', { diff: H.diff }).then(refresh); }
   else if (a === 'start') start();
   else if (a === 'pause') { H.paused = !H.paused; renderPlay(); }
@@ -3590,6 +3618,7 @@ return { state: H, stop: stop, start: start, init: init, newGame: newGame, tick:
   css.textContent = '#sgHome{position:fixed;left:12px;top:calc(10px + env(safe-area-inset-top,0px));z-index:9998;display:inline-flex;align-items:center;gap:6px;' +
     'font:800 13px/1 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#EEF3FB;background:rgba(13,21,40,.88);border:1px solid rgba(160,185,230,.3);' +
     'border-radius:999px;padding:8px 13px;text-decoration:none;box-shadow:0 6px 16px rgba(0,0,0,.25);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}' +
+    '#sgDemo{position:fixed;top:calc(10px + env(safe-area-inset-top,0px));z-index:9998;font:800 13px/1 Inter,system-ui,sans-serif;color:#062a27;background:#1FB5A8;border-radius:999px;padding:9px 14px;text-decoration:none;box-shadow:0 6px 16px rgba(0,0,0,.25)}' +
     '#sgHome:hover{border-color:#1FB5A8}#sgHome:focus-visible{outline:3px solid #fff;outline-offset:2px}' +
     'body.sg-home{padding-top:48px!important;box-sizing:border-box}@media (max-width:700px){#sgHome{font-size:12px;padding:7px 11px}}';
   document.head.appendChild(css);
@@ -3597,9 +3626,15 @@ return { state: H, stop: stop, start: start, init: init, newGame: newGame, tick:
     var a = document.createElement('a'); a.id = 'sgHome'; a.href = '../'; a.textContent = '\u2190 All games';
     a.setAttribute('aria-label', 'Back to all seminary games');
     document.body.appendChild(a);
+    /* Demo mode: teacher screen with practice phones beside it, using pretend data */
+    var dm = location.pathname.replace(/index\.html$/, '').split('/').filter(Boolean), page = /\.html$/.test(location.pathname) ? dm.pop() : '', folder = dm.pop() || '';
+    var game = folder === 'ot-word-games' ? page.split('-')[0] : folder;
+    var demo = document.createElement('a'); demo.id = 'sgDemo'; demo.href = '../practice.html?game=' + game; demo.textContent = '\u25B6 Demo mode';
     /* shown on every teacher or shared screen; hidden only on student-only pages viewed on a phone */
-    var hide = function () { return isPlayer() && innerWidth <= 700; };
-    var sync = function () { var h = hide(); a.hidden = h; a.style.display = h ? 'none' : ''; document.body.classList.toggle('sg-home', !h); };
+    var hide = function () { return isPlayer() && Math.min(innerWidth, innerHeight) <= 700; };   /* phones in portrait or landscape */
+    var sync = function () { var h = hide(); a.hidden = h; a.style.display = h ? 'none' : ''; document.body.classList.toggle('sg-home', !h);
+      demo.style.display = h || isPlayer() ? 'none' : ''; demo.style.left = 'calc(' + (a.offsetWidth + 20) + 'px)'; };
+    document.body.appendChild(demo);
     sync(); window.addEventListener('hashchange', sync); window.addEventListener('resize', sync);
     /* full-screen layouts: make room for the button strip so the page does not scroll */
     var fit = function () {
@@ -3614,6 +3649,46 @@ return { state: H, stop: stop, start: start, init: init, newGame: newGame, tick:
     fit(); window.addEventListener('resize', fit); window.addEventListener('load', fit);
     var ft = null; new MutationObserver(function () { clearTimeout(ft); ft = setTimeout(fit, 200); }).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['class', 'hidden', 'style'] });
   }
+
+  /* ---------- join badge: once a game starts, keep a small QR on the teacher screen so late students can join ---------- */
+  if (!inFrame && !isPlayer()) (function () {
+    var saved = null, badge = null, QSEL = '[class*="qr" i] svg, [class*="qr" i] canvas, [class*="qr" i] img, [id*="qr" i] svg, [id*="qr" i] canvas, [id*="qr" i] img';
+    function lobbyQR() {
+      var list = document.querySelectorAll(QSEL), i, el, r;
+      for (i = 0; i < list.length; i++) { el = list[i]; if (el.closest('#sgJoin')) continue; r = el.getBoundingClientRect(); if (r.width >= 90 && r.height >= 90) return el; }   /* hidden elements measure 0 wide */
+      return null;
+    }
+    function roomCode() {
+      var list = document.querySelectorAll('[class*="code" i], [id*="code" i], [class*="room" i]'), i, t;
+      for (i = 0; i < list.length; i++) { if (list[i].closest('#sgJoin') || !list[i].offsetParent) continue; var kids = list[i].querySelectorAll('b, strong, span, div'); for (var q = 0; q < kids.length; q++) { var kt = (kids[q].textContent || '').trim(); if (/^[A-Z0-9]{3,6}$/.test(kt)) return kt; } t = (list[i].textContent || '').trim(); var mm = t.match(/\b[A-Z0-9]{3,6}\b/g); if (mm && t.length <= 30) return mm[mm.length - 1]; }   /* the code, alone or inside a label like 'Game code ABCD' */
+      return '';
+    }
+    function snap(el) {
+      try { if (el.tagName === 'CANVAS') return '<img alt="" src="' + el.toDataURL() + '">'; if (el.tagName === 'IMG') return '<img alt="" src="' + el.src + '">'; return el.outerHTML; } catch (e) { return ''; }
+    }
+    function hasOwnMini() { var m = document.querySelector('.miniqr'); return m && m.offsetParent; }
+    function check() {
+      var q = lobbyQR();
+      if (q) { var html = snap(q); if (html) saved = { html: html, code: roomCode() || (saved && saved.code) || '' }; if (badge) badge.hidden = true; document.body.classList.remove('sg-join'); return; }
+      if (!saved || hasOwnMini()) { if (badge) badge.hidden = true; document.body.classList.remove('sg-join'); return; }
+      if (!badge) {
+        badge = document.createElement('div'); badge.id = 'sgJoin'; badge.setAttribute('role', 'complementary'); badge.setAttribute('aria-label', 'Join this game');
+        badge.title = 'Tap to shrink or show the QR code'; badge.tabIndex = 0;
+        var tog = function () { badge.classList.toggle('mini'); }; badge.addEventListener('click', tog); badge.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); tog(); } });
+        document.body.appendChild(badge);
+      }
+      var sig = saved.html.length + saved.code; if (badge.getAttribute('data-sig') !== sig) { badge.setAttribute('data-sig', sig); badge.innerHTML = '<div class="sgq">' + saved.html + '</div><div class="sgt">Join late<b>' + (saved.code || 'Scan me') + '</b></div><span class="sgx" aria-hidden="true">&times;</span>'; }
+      badge.hidden = false; document.body.classList.add('sg-join'); /* and if a pinned button is still under it, lift the badge above that button */ badge.style.bottom = ''; var br = badge.getBoundingClientRect(), lift = 0; [].forEach.call(document.querySelectorAll('button, .btn, [data-act]'), function (b) { if (badge.contains(b) || !b.offsetParent) return; var r = b.getBoundingClientRect(); if (r.width && r.right > br.left && r.left < br.right && r.bottom > br.top && r.top < br.bottom) lift = Math.max(lift, innerHeight - r.top + 10); }); if (lift) badge.style.bottom = lift + 'px';   /* room at the bottom so the badge never covers a button */
+    }
+    var jc = document.createElement('style');
+    jc.textContent = '#sgJoin{position:fixed;right:14px;bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:9997;display:flex;align-items:center;gap:8px;background:#fff;color:#14121f;border-radius:12px;padding:6px 10px 6px 6px;box-shadow:0 8px 24px rgba(0,0,0,.35);font:600 12px/1.25 Inter,system-ui,sans-serif}' +
+      '#sgJoin[hidden]{display:none}#sgJoin .sgq{width:80px;height:80px;flex:none}#sgJoin .sgq svg,#sgJoin .sgq img,#sgJoin .sgq canvas{width:80px!important;height:80px!important;display:block}body.sg-join{padding-bottom:112px!important}' +
+      '#sgJoin{cursor:pointer}#sgJoin .sgx{align-self:flex-start;font-size:16px;line-height:1;color:#6b6880;margin-left:2px}#sgJoin.mini .sgq,#sgJoin.mini .sgx{display:none}#sgJoin.mini{padding:6px 12px}#sgJoin:focus-visible{outline:3px solid #1FB5A8;outline-offset:2px}' +
+      '#sgJoin .sgt b{display:block;font-size:20px;letter-spacing:.12em;margin-top:2px}@media (max-width:700px){#sgJoin{display:none}}';
+    document.head.appendChild(jc);
+    var jt = null; new MutationObserver(function () { clearTimeout(jt); jt = setTimeout(check, 300); }).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['class', 'hidden', 'style'] });
+    setTimeout(check, 900); setInterval(check, 3000);
+  })();
 
   /* ---------- confetti ---------- */
   var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;

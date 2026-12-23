@@ -166,6 +166,7 @@ if (code){ poll(); setInterval(poll,1500); }
   css.textContent = '#sgHome{position:fixed;left:12px;top:calc(10px + env(safe-area-inset-top,0px));z-index:9998;display:inline-flex;align-items:center;gap:6px;' +
     'font:800 13px/1 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#EEF3FB;background:rgba(13,21,40,.88);border:1px solid rgba(160,185,230,.3);' +
     'border-radius:999px;padding:8px 13px;text-decoration:none;box-shadow:0 6px 16px rgba(0,0,0,.25);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}' +
+    '#sgDemo{position:fixed;top:calc(10px + env(safe-area-inset-top,0px));z-index:9998;font:800 13px/1 Inter,system-ui,sans-serif;color:#062a27;background:#1FB5A8;border-radius:999px;padding:9px 14px;text-decoration:none;box-shadow:0 6px 16px rgba(0,0,0,.25)}' +
     '#sgHome:hover{border-color:#1FB5A8}#sgHome:focus-visible{outline:3px solid #fff;outline-offset:2px}' +
     'body.sg-home{padding-top:48px!important;box-sizing:border-box}@media (max-width:700px){#sgHome{font-size:12px;padding:7px 11px}}';
   document.head.appendChild(css);
@@ -173,9 +174,15 @@ if (code){ poll(); setInterval(poll,1500); }
     var a = document.createElement('a'); a.id = 'sgHome'; a.href = '../'; a.textContent = '\u2190 All games';
     a.setAttribute('aria-label', 'Back to all seminary games');
     document.body.appendChild(a);
+    /* Demo mode: teacher screen with practice phones beside it, using pretend data */
+    var dm = location.pathname.replace(/index\.html$/, '').split('/').filter(Boolean), page = /\.html$/.test(location.pathname) ? dm.pop() : '', folder = dm.pop() || '';
+    var game = folder === 'ot-word-games' ? page.split('-')[0] : folder;
+    var demo = document.createElement('a'); demo.id = 'sgDemo'; demo.href = '../practice.html?game=' + game; demo.textContent = '\u25B6 Demo mode';
     /* shown on every teacher or shared screen; hidden only on student-only pages viewed on a phone */
-    var hide = function () { return isPlayer() && innerWidth <= 700; };
-    var sync = function () { var h = hide(); a.hidden = h; a.style.display = h ? 'none' : ''; document.body.classList.toggle('sg-home', !h); };
+    var hide = function () { return isPlayer() && Math.min(innerWidth, innerHeight) <= 700; };   /* phones in portrait or landscape */
+    var sync = function () { var h = hide(); a.hidden = h; a.style.display = h ? 'none' : ''; document.body.classList.toggle('sg-home', !h);
+      demo.style.display = h || isPlayer() ? 'none' : ''; demo.style.left = 'calc(' + (a.offsetWidth + 20) + 'px)'; };
+    document.body.appendChild(demo);
     sync(); window.addEventListener('hashchange', sync); window.addEventListener('resize', sync);
     /* full-screen layouts: make room for the button strip so the page does not scroll */
     var fit = function () {
@@ -190,6 +197,46 @@ if (code){ poll(); setInterval(poll,1500); }
     fit(); window.addEventListener('resize', fit); window.addEventListener('load', fit);
     var ft = null; new MutationObserver(function () { clearTimeout(ft); ft = setTimeout(fit, 200); }).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['class', 'hidden', 'style'] });
   }
+
+  /* ---------- join badge: once a game starts, keep a small QR on the teacher screen so late students can join ---------- */
+  if (!inFrame && !isPlayer()) (function () {
+    var saved = null, badge = null, QSEL = '[class*="qr" i] svg, [class*="qr" i] canvas, [class*="qr" i] img, [id*="qr" i] svg, [id*="qr" i] canvas, [id*="qr" i] img';
+    function lobbyQR() {
+      var list = document.querySelectorAll(QSEL), i, el, r;
+      for (i = 0; i < list.length; i++) { el = list[i]; if (el.closest('#sgJoin')) continue; r = el.getBoundingClientRect(); if (r.width >= 90 && r.height >= 90) return el; }   /* hidden elements measure 0 wide */
+      return null;
+    }
+    function roomCode() {
+      var list = document.querySelectorAll('[class*="code" i], [id*="code" i], [class*="room" i]'), i, t;
+      for (i = 0; i < list.length; i++) { if (list[i].closest('#sgJoin') || !list[i].offsetParent) continue; var kids = list[i].querySelectorAll('b, strong, span, div'); for (var q = 0; q < kids.length; q++) { var kt = (kids[q].textContent || '').trim(); if (/^[A-Z0-9]{3,6}$/.test(kt)) return kt; } t = (list[i].textContent || '').trim(); var mm = t.match(/\b[A-Z0-9]{3,6}\b/g); if (mm && t.length <= 30) return mm[mm.length - 1]; }   /* the code, alone or inside a label like 'Game code ABCD' */
+      return '';
+    }
+    function snap(el) {
+      try { if (el.tagName === 'CANVAS') return '<img alt="" src="' + el.toDataURL() + '">'; if (el.tagName === 'IMG') return '<img alt="" src="' + el.src + '">'; return el.outerHTML; } catch (e) { return ''; }
+    }
+    function hasOwnMini() { var m = document.querySelector('.miniqr'); return m && m.offsetParent; }
+    function check() {
+      var q = lobbyQR();
+      if (q) { var html = snap(q); if (html) saved = { html: html, code: roomCode() || (saved && saved.code) || '' }; if (badge) badge.hidden = true; document.body.classList.remove('sg-join'); return; }
+      if (!saved || hasOwnMini()) { if (badge) badge.hidden = true; document.body.classList.remove('sg-join'); return; }
+      if (!badge) {
+        badge = document.createElement('div'); badge.id = 'sgJoin'; badge.setAttribute('role', 'complementary'); badge.setAttribute('aria-label', 'Join this game');
+        badge.title = 'Tap to shrink or show the QR code'; badge.tabIndex = 0;
+        var tog = function () { badge.classList.toggle('mini'); }; badge.addEventListener('click', tog); badge.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); tog(); } });
+        document.body.appendChild(badge);
+      }
+      var sig = saved.html.length + saved.code; if (badge.getAttribute('data-sig') !== sig) { badge.setAttribute('data-sig', sig); badge.innerHTML = '<div class="sgq">' + saved.html + '</div><div class="sgt">Join late<b>' + (saved.code || 'Scan me') + '</b></div><span class="sgx" aria-hidden="true">&times;</span>'; }
+      badge.hidden = false; document.body.classList.add('sg-join'); /* and if a pinned button is still under it, lift the badge above that button */ badge.style.bottom = ''; var br = badge.getBoundingClientRect(), lift = 0; [].forEach.call(document.querySelectorAll('button, .btn, [data-act]'), function (b) { if (badge.contains(b) || !b.offsetParent) return; var r = b.getBoundingClientRect(); if (r.width && r.right > br.left && r.left < br.right && r.bottom > br.top && r.top < br.bottom) lift = Math.max(lift, innerHeight - r.top + 10); }); if (lift) badge.style.bottom = lift + 'px';   /* room at the bottom so the badge never covers a button */
+    }
+    var jc = document.createElement('style');
+    jc.textContent = '#sgJoin{position:fixed;right:14px;bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:9997;display:flex;align-items:center;gap:8px;background:#fff;color:#14121f;border-radius:12px;padding:6px 10px 6px 6px;box-shadow:0 8px 24px rgba(0,0,0,.35);font:600 12px/1.25 Inter,system-ui,sans-serif}' +
+      '#sgJoin[hidden]{display:none}#sgJoin .sgq{width:80px;height:80px;flex:none}#sgJoin .sgq svg,#sgJoin .sgq img,#sgJoin .sgq canvas{width:80px!important;height:80px!important;display:block}body.sg-join{padding-bottom:112px!important}' +
+      '#sgJoin{cursor:pointer}#sgJoin .sgx{align-self:flex-start;font-size:16px;line-height:1;color:#6b6880;margin-left:2px}#sgJoin.mini .sgq,#sgJoin.mini .sgx{display:none}#sgJoin.mini{padding:6px 12px}#sgJoin:focus-visible{outline:3px solid #1FB5A8;outline-offset:2px}' +
+      '#sgJoin .sgt b{display:block;font-size:20px;letter-spacing:.12em;margin-top:2px}@media (max-width:700px){#sgJoin{display:none}}';
+    document.head.appendChild(jc);
+    var jt = null; new MutationObserver(function () { clearTimeout(jt); jt = setTimeout(check, 300); }).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['class', 'hidden', 'style'] });
+    setTimeout(check, 900); setInterval(check, 3000);
+  })();
 
   /* ---------- confetti ---------- */
   var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
