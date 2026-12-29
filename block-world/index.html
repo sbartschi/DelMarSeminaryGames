@@ -1,0 +1,451 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Beach Builders</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none}
+html,body{height:100%;overflow:hidden;background:#8fd0ff;font-family:system-ui,-apple-system,sans-serif;color:#fff}
+canvas#cv{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+[hidden]{display:none!important}
+.panel{position:fixed;background:rgba(13,21,40,.9);border-radius:16px;padding:18px;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.3)}
+#join{left:50%;top:50%;transform:translate(-50%,-50%);width:min(90vw,340px)}
+#join input{width:100%;font-size:18px;padding:12px;border-radius:10px;border:0;margin:12px 0;text-align:center;-webkit-user-select:text;user-select:text}
+button{font:700 16px system-ui,sans-serif;border:0;border-radius:10px;padding:12px 16px;background:#3fae5a;color:#fff;touch-action:manipulation;cursor:pointer}
+#host{left:16px;top:16px;width:270px}
+#host #qr{background:#fff;border-radius:10px;padding:6px;margin:10px 0}
+#host #qr svg{display:block;width:100%;height:auto}
+#host p,#join p{font-size:13px;opacity:.85;line-height:1.4}
+#link{font-size:11px;word-break:break-all;-webkit-user-select:text;user-select:text}
+#host button{margin-top:10px;width:100%}
+#reset{background:#a33}
+#top{position:fixed;top:calc(8px + env(safe-area-inset-top));left:8px;right:8px;display:flex;justify-content:space-between;pointer-events:none;font:700 13px system-ui}
+#top span{background:rgba(13,21,40,.7);border-radius:8px;padding:6px 10px}
+#bottom{position:fixed;left:0;right:0;bottom:env(safe-area-inset-bottom);display:flex;flex-direction:column;align-items:center;gap:8px;padding:8px;pointer-events:none}
+#row{display:flex;justify-content:space-between;align-items:flex-end;width:100%}
+#joy{width:118px;height:118px;border-radius:50%;background:rgba(13,21,40,.4);border:2px solid rgba(255,255,255,.5);position:relative;pointer-events:auto;touch-action:none}
+#joy i{position:absolute;left:34px;top:34px;width:46px;height:46px;border-radius:50%;background:rgba(255,255,255,.85)}
+#acts{display:flex;gap:10px;pointer-events:auto;align-items:flex-end}
+#acts button{width:74px;height:74px;border-radius:50%;background:rgba(13,21,40,.65);border:2px solid rgba(255,255,255,.6);padding:0;font-size:14px;touch-action:none}
+#mode.dig{background:#b5482f}#mode.build{background:#2f7fb5}
+#bar{display:grid;grid-template-columns:repeat(10,minmax(0,46px));gap:4px;pointer-events:auto;width:100%;justify-content:center}
+#bar button{padding:0;aspect-ratio:1;border-radius:8px;border:3px solid transparent;background:rgba(13,21,40,.6);overflow:hidden}
+#bar button.on{border-color:#ffe14d;transform:scale(1.12)}
+#bar canvas{width:100%;height:100%;image-rendering:pixelated;display:block}
+@media (max-width:520px){#bar{grid-template-columns:repeat(5,52px)}}
+#cross{position:fixed;left:50%;top:50%;width:16px;height:16px;margin:-8px;pointer-events:none}
+#cross:before,#cross:after{content:"";position:absolute;background:#fff;box-shadow:0 0 2px #000}
+#cross:before{left:7px;top:0;width:2px;height:16px}#cross:after{top:7px;left:0;height:2px;width:16px}
+#toast{position:fixed;top:54px;left:50%;transform:translateX(-50%);background:rgba(13,21,40,.85);padding:8px 14px;border-radius:10px;font-size:13px;white-space:nowrap;pointer-events:none}
+</style>
+</head>
+<body>
+<canvas id="cv"></canvas>
+
+<div id="host" class="panel" hidden>
+  <h2>Beach Builders</h2>
+  <p>Scan to join and build together</p>
+  <div id="qr"></div>
+  <p id="link"></p>
+  <p style="margin-top:8px"><b id="count">0</b> in the world · <span id="hsync">Connecting…</span></p>
+  <button id="playHere">Play on this screen</button>
+  <button id="reset">Reset world</button>
+</div>
+
+<div id="join" class="panel" hidden>
+  <h2>Beach Builders</h2>
+  <input id="name" maxlength="12" placeholder="Your name" autocomplete="off">
+  <button id="go">Enter the world</button>
+  <p style="margin-top:12px">Stick to walk · drag to look · tap a block to build or dig<br>Computer: WASD, Space, click, right-click to dig, keys 1–0</p>
+</div>
+
+<div id="hud" hidden>
+  <div id="top"><span id="who"></span><span id="sync">Connecting…</span></div>
+  <div id="cross"></div>
+  <div id="bottom">
+    <div id="row">
+      <div id="joy"><i></i></div>
+      <div id="acts"><button id="mode" class="build">BUILD</button><button id="jump">JUMP</button></div>
+    </div>
+    <div id="bar"></div>
+  </div>
+</div>
+<div id="toast" hidden></div>
+
+<script src="three.min.js"></script>
+<script src="qrcode.js"></script>
+<script>
+'use strict';
+var DB = 'https://penny-project-fb5da-default-rtdb.firebaseio.com/seminaryGames/block-world';
+var qs = new URLSearchParams(location.search);
+var WORLD = (qs.get('w') || 'beach').toLowerCase().replace(/[^a-z0-9-]/g, '').slice(0, 20) || 'beach';
+var PLAY = qs.has('play');
+var ROOT = DB + '/' + WORLD;
+var $ = function (id) { return document.getElementById(id); };
+
+/* ---------- Terrain (generated the same on every device; only changes are saved) ---------- */
+var W = 48, H = 24, D = 48, SEA = 38, BEACH = 28, G = 4; /* G = height of flat ground */
+var BLOCKS = [null, 'Grass', 'Dirt', 'Sand', 'Stone', 'Planks', 'Log', 'Brick', 'Glass', 'Leaves', 'Roof', 'Bedrock'];
+var world = new Uint8Array(W * H * D), base;
+function idx(x, y, z) { return x + W * (z + D * y); }
+function inside(x, y, z) { return x >= 0 && x < W && y >= 0 && y < H && z >= 0 && z < D; }
+function get(x, y, z) { return inside(x, y, z) ? world[idx(x, y, z)] : 0; }
+function generate() {
+  for (var x = 0; x < W; x++) for (var z = 0; z < D; z++) {
+    var h, top, under;
+    if (z >= SEA) { h = 2; top = under = 3; }
+    else if (z >= BEACH) { h = G; top = under = 3; }
+    else {
+      var d = Math.hypot((x - 23.5) / 1.25, z - 9);
+      h = G + Math.max(0, Math.round(10 * Math.min(1, (13 - d) / 10)));
+      top = 1; under = 2;
+    }
+    for (var y = 0; y < h; y++) world[idx(x, y, z)] = y === 0 ? 11 : y === h - 1 ? top : y >= h - 3 ? under : 4;
+  }
+  [[6, 24], [41, 23], [9, 14], [39, 8]].forEach(tree);
+  base = world.slice();
+}
+function tree(p) {
+  var x = p[0], z = p[1], y = H - 1; while (y > 0 && !get(x, y, z)) y--; y++;
+  for (var i = 0; i < 4; i++) world[idx(x, y + i, z)] = 6;
+  for (var a = -2; a <= 2; a++) for (var b = -2; b <= 2; b++) for (var c = 3; c <= 5; c++)
+    if (Math.abs(a) + Math.abs(b) + (c - 3) < 4 && inside(x + a, y + c, z + b) && !get(x + a, y + c, z + b)) world[idx(x + a, y + c, z + b)] = 9;
+}
+
+/* ---------- Textures, drawn in code ---------- */
+var TS = 16, COLS = 16, atlas = document.createElement('canvas');
+atlas.width = TS * COLS; atlas.height = TS;
+var actx = atlas.getContext('2d');
+var seed = 7; function rnd() { seed = (seed * 16807) % 2147483647; return seed / 2147483647; }
+function noise(t, rgb, v, y0, y1) {
+  for (var x = 0; x < TS; x++) for (var y = y0 || 0; y < (y1 || TS); y++) {
+    var n = (rnd() - .5) * v;
+    actx.fillStyle = 'rgb(' + rgb.map(function (c) { return Math.round(c + n); }).join(',') + ')';
+    actx.fillRect(t * TS + x, y, 1, 1);
+  }
+}
+function line(t, x, y, w, h, c) { actx.fillStyle = c; actx.fillRect(t * TS + x, y, w, h); }
+/* tiles: 0 grass top, 1 grass side, 2 dirt, 3 sand, 4 stone, 5 planks, 6 log side, 7 log top, 8 brick, 9 glass, 10 leaves, 11 roof, 12 bedrock */
+function paint() {
+  var i;
+  noise(0, [92, 168, 70], 36); noise(1, [134, 96, 62], 30); noise(1, [92, 168, 70], 36, 0, 4);
+  noise(2, [134, 96, 62], 34); noise(3, [226, 206, 150], 22); noise(4, [130, 132, 136], 30);
+  noise(5, [184, 142, 86], 18); for (i = 3; i < 16; i += 4) { line(5, 0, i, 16, 1, '#7a5a32'); line(5, (i * 5) % 13, i - 3, 1, 3, '#7a5a32'); }
+  noise(6, [104, 76, 46], 22); for (i = 1; i < 16; i += 4) line(6, i, 0, 1, 16, '#4d3520');
+  noise(7, [184, 142, 86], 16); actx.strokeStyle = '#6b4c2c'; for (i = 2; i < 8; i += 3) actx.strokeRect(7 * TS + i + .5, i + .5, 15 - 2 * i, 15 - 2 * i);
+  noise(8, [164, 72, 56], 22); for (i = 3; i < 16; i += 4) { line(8, 0, i, 16, 1, '#d8c8b8'); line(8, (i % 8 === 3) ? 4 : 11, i - 3, 1, 3, '#d8c8b8'); }
+  actx.clearRect(9 * TS, 0, TS, TS); line(9, 0, 0, 16, 1, '#dff6ff'); line(9, 0, 15, 16, 1, '#dff6ff'); line(9, 0, 0, 1, 16, '#dff6ff'); line(9, 15, 0, 1, 16, '#dff6ff');
+  for (i = 0; i < 5; i++) { line(9, 3 + i, 7 - i, 1, 1, '#dff6ff'); line(9, 8 + i, 12 - i, 1, 1, '#dff6ff'); }
+  noise(10, [56, 128, 52], 60);
+  noise(11, [70, 86, 130], 20); for (i = 3; i < 16; i += 4) { line(11, 0, i, 16, 1, '#2c3658'); line(11, (i * 3) % 14, i - 3, 1, 3, '#2c3658'); }
+  noise(12, [60, 60, 66], 60);
+}
+function tile(b, face) { /* face: 0 top, 1 bottom, 2 side */
+  if (b === 1) return face === 0 ? 0 : face === 1 ? 2 : 1;
+  if (b === 6) return face === 2 ? 6 : 7;
+  return [0, 0, 2, 3, 4, 5, 6, 8, 9, 10, 11, 12][b];
+}
+
+/* ---------- 3D scene ---------- */
+var renderer = new THREE.WebGLRenderer({ canvas: $('cv'), antialias: false });
+THREE.ColorManagement.enabled = false; renderer.outputColorSpace = THREE.LinearSRGBColorSpace;
+renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 1.5));
+var scene = new THREE.Scene(); scene.background = new THREE.Color(0x8fd0ff); scene.fog = new THREE.Fog(0x8fd0ff, 45, 110);
+var camera = new THREE.PerspectiveCamera(75, 1, .1, 300); camera.rotation.order = 'YXZ';
+function resize() { renderer.setSize(innerWidth, innerHeight, false); camera.aspect = innerWidth / innerHeight; camera.fov = innerWidth < innerHeight ? 82 : 70; camera.updateProjectionMatrix(); }
+addEventListener('resize', resize); resize();
+paint();
+var tex = new THREE.CanvasTexture(atlas); tex.magFilter = tex.minFilter = THREE.NearestFilter; tex.generateMipmaps = false;
+var mat = new THREE.MeshBasicMaterial({ map: tex, vertexColors: true, alphaTest: .5 });
+var FACES = [ /* normal, corners, shade, face kind */
+  [[1,0,0], [[1,0,1],[1,0,0],[1,1,0],[1,1,1]], .72, 2], [[-1,0,0], [[0,0,0],[0,0,1],[0,1,1],[0,1,0]], .72, 2],
+  [[0,1,0], [[0,1,1],[1,1,1],[1,1,0],[0,1,0]], 1, 0],  [[0,-1,0], [[0,0,0],[1,0,0],[1,0,1],[0,0,1]], .55, 1],
+  [[0,0,1], [[0,0,1],[1,0,1],[1,1,1],[0,1,1]], .86, 2], [[0,0,-1], [[1,0,0],[0,0,0],[0,1,0],[1,1,0]], .86, 2]];
+var CS = 8, chunks = {}, dirty = {};
+function covered(x, y, z) { for (y++; y < H; y++) { var b = get(x, y, z); if (b && b !== 8) return true; } return false; }
+function buildChunk(cx, cz) {
+  var pos = [], uv = [], col = [], ind = [];
+  for (var x = cx * CS; x < (cx + 1) * CS; x++) for (var z = cz * CS; z < (cz + 1) * CS; z++) for (var y = 0; y < H; y++) {
+    var b = get(x, y, z); if (!b) continue;
+    for (var f = 0; f < 6; f++) {
+      var F = FACES[f], nx = x + F[0][0], ny = y + F[0][1], nz = z + F[0][2], n = get(nx, ny, nz);
+      if (ny < 0 || (n && !(n === 8 && b !== 8))) continue;
+      var sh = F[2] * (covered(nx, ny, nz) ? .62 : 1), t = tile(b, F[3]), s = pos.length / 3;
+      F[1].forEach(function (c, i) {
+        pos.push(x + c[0], y + c[1], z + c[2]);
+        uv.push((t + (i === 1 || i === 2 ? .999 : .001)) / COLS, i > 1 ? .999 : .001);
+        col.push(sh, sh, sh);
+      });
+      ind.push(s, s + 1, s + 2, s, s + 2, s + 3);
+    }
+  }
+  var k = cx + '_' + cz;
+  if (chunks[k]) { scene.remove(chunks[k]); chunks[k].geometry.dispose(); }
+  var g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+  g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
+  g.setIndex(ind); g.computeBoundingSphere();
+  scene.add(chunks[k] = new THREE.Mesh(g, mat));
+}
+function mark(x, z) { [[0,0],[1,0],[-1,0],[0,1],[0,-1]].forEach(function (o) { var a = x + o[0], b = z + o[1]; if (a >= 0 && a < W && b >= 0 && b < D) dirty[(a / CS | 0) + '_' + (b / CS | 0)] = 1; }); }
+function flush() { for (var k in dirty) { var p = k.split('_'); buildChunk(+p[0], +p[1]); } dirty = {}; }
+function setBlock(x, y, z, b) { if (!inside(x, y, z) || y === 0 || world[idx(x, y, z)] === b) return; world[idx(x, y, z)] = b; mark(x, z); }
+
+var water = new THREE.Mesh(new THREE.PlaneGeometry(300, 140), new THREE.MeshBasicMaterial({ color: 0x2f8fd0, transparent: true, opacity: .8 }));
+water.rotation.x = -Math.PI / 2; water.position.set(W / 2, G - .35, SEA + 70); scene.add(water);
+var sea = new THREE.Mesh(new THREE.PlaneGeometry(300, 300), new THREE.MeshBasicMaterial({ color: 0x2a6f9e }));
+sea.rotation.x = -Math.PI / 2; sea.position.set(W / 2, -.05, D / 2); scene.add(sea);
+var hi = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(1.01, 1.01, 1.01)), new THREE.LineBasicMaterial({ color: 0x111111 }));
+hi.visible = false; scene.add(hi);
+
+/* ---------- Other players ---------- */
+var others = {};
+function label(text) {
+  var c = document.createElement('canvas'); c.width = 256; c.height = 64; var g = c.getContext('2d');
+  g.font = 'bold 34px system-ui'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineWidth = 7; g.strokeStyle = '#000'; g.strokeText(text, 128, 32); g.fillStyle = '#fff'; g.fillText(text, 128, 32);
+  var s = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c) })); s.scale.set(2, .5, 1); s.position.y = 2.15; return s;
+}
+function box(w, h, d, color, x, y, z) { var m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), new THREE.MeshBasicMaterial({ color: color })); m.position.set(x, y, z); return m; }
+function avatar(p) {
+  var g = new THREE.Group(), c = new THREE.Color(p.c || '#e44');
+  g.add(box(.2, .65, .25, 0x2b3550, -.13, .33, 0), box(.2, .65, .25, 0x2b3550, .13, .33, 0), box(.56, .65, .3, c, 0, .98, 0),
+    box(.46, .42, .42, 0xf0c29a, 0, 1.55, 0), box(.48, .12, .44, 0x4a3020, 0, 1.8, 0), box(.07, .07, .02, 0x222222, -.1, 1.58, -.22), box(.07, .07, .02, 0x222222, .1, 1.58, -.22),
+    label(String(p.name || 'Builder')));
+  return g;
+}
+function updatePlayer(id, p, fresh) {
+  if (id === me.id) return;
+  if (!p || typeof p.x !== 'number') { if (others[id]) { scene.remove(others[id].g); delete others[id]; } return; }
+  if (!fresh && Date.now() - (p.t || 0) > 60000) return;
+  var o = others[id];
+  if (!o) { o = others[id] = { g: avatar(p) }; o.g.position.set(p.x, p.y, p.z); scene.add(o.g); }
+  o.p = p; o.seen = Date.now();
+}
+
+/* ---------- Saving and live sync (Firebase streaming) ---------- */
+var pending = {}, online = false, loaded = false, players = {};
+function status(ok) { online = ok; var t = ok ? '● Synced' : '● Reconnecting…'; $('sync').textContent = $('hsync').textContent = t; }
+function send(method, path, body, keep) {
+  return fetch(ROOT + '/' + path + '.json', { method: method, body: body === undefined ? undefined : JSON.stringify(body), keepalive: !!keep })
+    .then(function (r) { if (!r.ok) throw r.status; return true; });
+}
+var saving = false;
+function flushEdits() {
+  var keys = Object.keys(pending); if (saving || !keys.length) return;
+  var body = {}; keys.forEach(function (k) { body[k] = pending[k]; });
+  saving = true;
+  send('PATCH', 'edits', body).then(function () {
+    saving = false; keys.forEach(function (k) { if (pending[k] === body[k]) delete pending[k]; }); status(true); flushEdits();
+  }, function () { saving = false; status(false); });
+}
+function applyEdit(k, v) {
+  if (k in pending) return;
+  var p = k.split(',').map(Number); if (p.length !== 3 || !p.every(Number.isInteger) || !inside(p[0], p[1], p[2])) return;
+  setBlock(p[0], p[1], p[2], v === null ? base[idx(p[0], p[1], p[2])] : (v >= 0 && v <= 10 ? v : 0));
+}
+function applyAllEdits(all) {
+  for (var i = 0; i < world.length; i++) if (world[i] !== base[i]) { var x = i % W, z = (i / W | 0) % D, y = i / (W * D) | 0; if (!(all && (x + ',' + y + ',' + z) in all)) applyEdit(x + ',' + y + ',' + z, null); }
+  for (var k in all || {}) applyEdit(k, all[k]);
+}
+function onData(path, data, isPatch) {
+  var parts = path.split('/').filter(Boolean);
+  if (isPatch) { for (var k in data) onData(parts.concat(k).join('/'), data[k], false); return; }
+  if (!parts.length) {
+    applyAllEdits(data && data.edits);
+    players = (data && data.players) || {};
+    for (var id in others) if (!players[id]) updatePlayer(id, null);
+    for (var j in players) updatePlayer(j, players[j]);
+    if (!loaded) { loaded = true; if (me.joined) unstick(); }
+  } else if (parts[0] === 'edits') {
+    if (parts.length === 1) applyAllEdits(data); else applyEdit(parts[1], data);
+  } else if (parts[0] === 'players') {
+    if (parts.length === 1) { for (var a in others) updatePlayer(a, null); for (var b in data || {}) updatePlayer(b, data[b], true); }
+    else {
+      var pid = parts[1];
+      if (parts.length === 2) players[pid] = data; else { players[pid] = players[pid] || {}; players[pid][parts[2]] = data; }
+      updatePlayer(pid, players[pid], true);
+    }
+  }
+}
+function connect() {
+  var es = new EventSource(ROOT + '.json');
+  es.addEventListener('put', function (e) { var m = JSON.parse(e.data); status(true); onData(m.path, m.data, false); });
+  es.addEventListener('patch', function (e) { var m = JSON.parse(e.data); status(true); onData(m.path, m.data, true); });
+  es.addEventListener('keep-alive', function () { status(true); });
+  es.onerror = function () { status(false); if (es.readyState === 2) { es.close(); setTimeout(connect, 3000); } };
+}
+
+/* ---------- Me: walking, jumping, building ---------- */
+var me = { id: 'p' + Math.random().toString(36).slice(2, 9), x: 24, y: G, z: 33, vy: 0, yaw: 0, pitch: -.15, ground: true, joined: false };
+var keys = {}, joy = { x: 0, y: 0 }, sel = 5, mode = 'build', jumpHeld = false;
+var R = .3, TALL = 1.7, EYE = 1.55;
+function solidAt(x, y, z) { if (x < 0 || x >= W || z < 0 || z >= SEA) return true; if (y >= H) return false; return y < 0 || world[idx(x, y, z)] > 0; }
+function collides(px, py, pz) {
+  for (var x = Math.floor(px - R); x <= Math.floor(px + R); x++) for (var z = Math.floor(pz - R); z <= Math.floor(pz + R); z++)
+    for (var y = Math.floor(py); y <= Math.floor(py + TALL); y++) if (solidAt(x, y, z)) return true;
+  return false;
+}
+function unstick() { while (me.y < H && collides(me.x, me.y, me.z)) me.y += 1; me.vy = 0; }
+function step(dt) {
+  if (collides(me.x, me.y, me.z)) unstick(); /* someone built where I am standing */
+  var f = (keys.KeyW || keys.ArrowUp ? 1 : 0) - (keys.KeyS || keys.ArrowDown ? 1 : 0) - joy.y;
+  var s = (keys.KeyD || keys.ArrowRight ? 1 : 0) - (keys.KeyA || keys.ArrowLeft ? 1 : 0) + joy.x;
+  var len = Math.max(1, Math.hypot(f, s)), sp = 4.5 * dt / len, sin = Math.sin(me.yaw), cos = Math.cos(me.yaw);
+  var mv = [(-sin * f + cos * s) * sp, (-cos * f - sin * s) * sp];
+  [0, 1].forEach(function (a) {
+    var nx = me.x + (a ? 0 : mv[0]), nz = me.z + (a ? mv[1] : 0);
+    if (!collides(nx, me.y, nz)) { me.x = nx; me.z = nz; }
+    else if (me.ground && mv[a] && !collides(me.x, me.y + 1.05, me.z) && !collides(nx, me.y + 1.05, nz)) me.vy = Math.max(me.vy, 7.5); /* hop up one block */
+  });
+  if ((keys.Space || jumpHeld) && me.ground) me.vy = 7.8;
+  me.vy = Math.max(-20, me.vy - 24 * dt);
+  var ny = me.y + me.vy * dt;
+  if (!collides(me.x, ny, me.z)) { me.y = ny; me.ground = false; }
+  else { if (me.vy < 0) { me.y = Math.floor(me.y); me.ground = true; } me.vy = 0; }
+}
+/* Which block is under a screen point? */
+var ray = new THREE.Raycaster();
+function pick(sx, sy) {
+  ray.setFromCamera({ x: sx / innerWidth * 2 - 1, y: 1 - sy / innerHeight * 2 }, camera);
+  var o = ray.ray.origin, d = ray.ray.direction, p = [Math.floor(o.x), Math.floor(o.y), Math.floor(o.z)], prev = null;
+  var st = [Math.sign(d.x) || 1, Math.sign(d.y) || 1, Math.sign(d.z) || 1], o3 = [o.x, o.y, o.z], d3 = [d.x, d.y, d.z];
+  var td = d3.map(function (v) { return Math.abs(1 / v); }), tm = d3.map(function (v, i) { return (st[i] > 0 ? p[i] + 1 - o3[i] : o3[i] - p[i]) * td[i]; });
+  for (var t = 0; t < 8;) {
+    if (get(p[0], p[1], p[2])) return { hit: p.slice(), prev: prev };
+    prev = p.slice();
+    var a = tm[0] < tm[1] ? (tm[0] < tm[2] ? 0 : 2) : (tm[1] < tm[2] ? 1 : 2);
+    t = tm[a]; tm[a] += td[a]; p[a] += st[a];
+  }
+  return null;
+}
+function act(sx, sy, what) {
+  if (!loaded) return toast('Still loading the world…');
+  var r = pick(sx, sy); if (!r) return toast('Too far away: walk closer');
+  var p = what === 'dig' ? r.hit : r.prev; if (!p) return;
+  var x = p[0], y = p[1], z = p[2], v = what === 'dig' ? 0 : sel;
+  if (what === 'dig') { if (y === 0) return toast('That is bedrock'); }
+  else {
+    if (z >= SEA) return toast('No building in the water');
+    if (!inside(x, y, z)) return toast('Edge of the world');
+    var all = [me].concat(Object.keys(others).map(function (k) { return others[k].p; }));
+    if (all.some(function (q) { return x + 1 > q.x - R && x < q.x + R && z + 1 > q.z - R && z < q.z + R && y + 1 > q.y && y < q.y + TALL; })) return toast('Someone is standing there');
+  }
+  setBlock(x, y, z, v); pending[x + ',' + y + ',' + z] = v; flushEdits();
+}
+var toastT;
+function toast(t) { $('toast').textContent = t; $('toast').hidden = false; clearTimeout(toastT); toastT = setTimeout(function () { $('toast').hidden = true; }, 1600); }
+
+/* ---------- Controls ---------- */
+function controls() {
+  var cv = $('cv'), look = null;
+  cv.addEventListener('pointerdown', function (e) {
+    if (look) return;
+    look = { id: e.pointerId, x: e.clientX, y: e.clientY, sx: e.clientX, sy: e.clientY, moved: false, t: Date.now(), btn: e.button };
+    try { cv.setPointerCapture(e.pointerId); } catch (x) {}
+  });
+  cv.addEventListener('pointermove', function (e) {
+    if (!look || e.pointerId !== look.id) return;
+    if (Math.hypot(e.clientX - look.sx, e.clientY - look.sy) > 9) look.moved = true;
+    if (look.moved) { me.yaw += (e.clientX - look.x) * .006; me.pitch = Math.max(-1.5, Math.min(1.5, me.pitch + (e.clientY - look.y) * .006)); }
+    look.x = e.clientX; look.y = e.clientY;
+  });
+  function up(e) {
+    if (!look || e.pointerId !== look.id) return;
+    if (!look.moved && e.type === 'pointerup' && Date.now() - look.t < 600) act(e.clientX, e.clientY, look.btn === 2 ? 'dig' : mode);
+    look = null;
+  }
+  cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
+  addEventListener('contextmenu', function (e) { e.preventDefault(); });
+  var J = $('joy'), knob = J.firstChild, jid = null;
+  function jm(e) {
+    var r = J.getBoundingClientRect(), x = (e.clientX - r.left - r.width / 2) / 45, y = (e.clientY - r.top - r.height / 2) / 45, l = Math.max(1, Math.hypot(x, y));
+    joy.x = x / l; joy.y = y / l; knob.style.transform = 'translate(' + joy.x * 36 + 'px,' + joy.y * 36 + 'px)';
+  }
+  J.addEventListener('pointerdown', function (e) { jid = e.pointerId; try { J.setPointerCapture(jid); } catch (x) {} jm(e); });
+  J.addEventListener('pointermove', function (e) { if (e.pointerId === jid) jm(e); });
+  function jend(e) { if (e.pointerId !== jid) return; jid = null; joy.x = joy.y = 0; knob.style.transform = ''; }
+  J.addEventListener('pointerup', jend); J.addEventListener('pointercancel', jend);
+  $('jump').addEventListener('pointerdown', function (e) { jumpHeld = true; try { this.setPointerCapture(e.pointerId); } catch (x) {} });
+  ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(function (n) { $('jump').addEventListener(n, function () { jumpHeld = false; }); });
+  function setMode(m) { mode = m; $('mode').className = m; $('mode').textContent = m.toUpperCase(); }
+  $('mode').addEventListener('click', function () { setMode(mode === 'build' ? 'dig' : 'build'); });
+  function choose(i) { sel = i; setMode('build'); [].forEach.call($('bar').children, function (b, j) { b.classList.toggle('on', j + 1 === i); }); toast(BLOCKS[i]); }
+  for (var i = 1; i <= 10; i++) (function (i) {
+    var b = document.createElement('button'), c = document.createElement('canvas'); c.width = c.height = 16;
+    c.getContext('2d').drawImage(atlas, tile(i, 2) * TS, 0, 16, 16, 0, 0, 16, 16);
+    b.title = BLOCKS[i]; b.setAttribute('aria-label', BLOCKS[i]); b.appendChild(c); if (i === sel) b.className = 'on';
+    b.onclick = function () { choose(i); }; $('bar').appendChild(b);
+  })(i);
+  addEventListener('keydown', function (e) {
+    if (e.target.tagName === 'INPUT') return;
+    keys[e.code] = true; if (e.code === 'Space') e.preventDefault();
+    var m = /^Digit(\d)$/.exec(e.code); if (m) choose(+m[1] || 10);
+  });
+  addEventListener('keyup', function (e) { keys[e.code] = false; });
+  addEventListener('blur', function () { keys = {}; jumpHeld = false; });
+}
+
+/* ---------- Join / host screens ---------- */
+function enter() {
+  var name = $('name').value.trim() || 'Builder';
+  try { localStorage.setItem('bb_name', name); } catch (e) {}
+  me.name = name; me.c = 'hsl(' + Math.floor(Math.random() * 360) + ',70%,50%)';
+  me.x = 20 + Math.random() * 8; me.z = 31 + Math.random() * 4; me.y = G; unstick();
+  me.joined = true; $('join').hidden = true; $('hud').hidden = false; $('who').textContent = name;
+  var last = '', lastAt = 0;
+  setInterval(function () {
+    if (document.hidden) return;
+    var p = { x: +me.x.toFixed(2), y: +me.y.toFixed(2), z: +me.z.toFixed(2), yaw: +me.yaw.toFixed(2) }, k = JSON.stringify(p), t = Date.now();
+    if (k === last && t - lastAt < 4000) return;
+    last = k; lastAt = t; p.name = me.name; p.c = me.c; p.t = t;
+    send('PUT', 'players/' + me.id, p).catch(function () { status(false); });
+  }, 200);
+  addEventListener('pagehide', function () { send('DELETE', 'players/' + me.id, undefined, true).catch(function () {}); });
+  addEventListener('visibilitychange', function () { if (document.hidden) send('DELETE', 'players/' + me.id, undefined, true).catch(function () {}); else last = ''; });
+}
+function hostScreen() {
+  var url = location.origin + location.pathname + '?play' + (WORLD === 'beach' ? '' : '&w=' + WORLD);
+  var q = qrcode(0, 'M'); q.addData(url); q.make();
+  $('qr').innerHTML = q.createSvgTag({ scalable: true, margin: 2 }); $('link').textContent = url; $('host').hidden = false;
+  $('playHere').onclick = function () { location.href = url; };
+  $('reset').onclick = function () {
+    if (!confirm('Erase everything people have built and dug in this world?')) return;
+    send('DELETE', 'edits').then(function () { toast('World reset'); }, function () { alert('Reset failed. Check the connection and try again.'); });
+  };
+}
+
+generate();
+for (var a = 0; a < W / CS; a++) for (var b = 0; b < D / CS; b++) buildChunk(a, b);
+if (PLAY) {
+  controls(); $('join').hidden = false;
+  try { $('name').value = localStorage.getItem('bb_name') || ''; } catch (e) {}
+  $('go').onclick = enter; $('name').addEventListener('keydown', function (e) { if (e.key === 'Enter') enter(); });
+} else hostScreen();
+connect();
+setInterval(flushEdits, 2000);
+setInterval(function () { for (var id in others) if (Date.now() - others[id].seen > 15000) updatePlayer(id, null); $('count').textContent = Object.keys(others).length; }, 1000);
+
+var prevT = performance.now();
+function frame(t) {
+  requestAnimationFrame(frame);
+  var dt = Math.min(.05, (t - prevT) / 1000); prevT = t;
+  if (me.joined) {
+    step(dt);
+    camera.position.set(me.x, me.y + EYE, me.z); camera.rotation.set(me.pitch, me.yaw, 0);
+  } else { /* slow fly-around for the host screen and join screen */
+    var an = Math.sin(t / 12000) * .9;
+    camera.position.set(W / 2 + Math.sin(an) * 34, 22, 18 + Math.cos(an) * 34); camera.lookAt(W / 2, 5, 18);
+  }
+  camera.updateMatrixWorld();
+  for (var id in others) { var o = others[id], g = o.g; g.position.lerp(new THREE.Vector3(o.p.x, o.p.y, o.p.z), Math.min(1, dt * 10)); g.rotation.y = o.p.yaw || 0; }
+  flush();
+  var r = me.joined && pick(innerWidth / 2, innerHeight / 2);
+  hi.visible = !!r; if (r) hi.position.set(r.hit[0] + .5, r.hit[1] + .5, r.hit[2] + .5);
+  renderer.render(scene, camera);
+}
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>
