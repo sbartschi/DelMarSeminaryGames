@@ -49,7 +49,7 @@ button{font:700 16px system-ui,sans-serif;border:0;border-radius:10px;padding:12
   <div id="qr"></div>
   <p id="link"></p>
   <p style="margin-top:8px"><b id="count">0</b> in the world · <span id="hsync">Connecting…</span></p>
-  <button id="playHere">Play on this screen</button>
+  <button id="playHere">Play on this computer (new tab)</button>
   <button id="reset">Reset world</button>
 </div>
 
@@ -57,7 +57,7 @@ button{font:700 16px system-ui,sans-serif;border:0;border-radius:10px;padding:12
   <h2>Beach Builders</h2>
   <input id="name" maxlength="12" placeholder="Your name" autocomplete="off">
   <button id="go">Enter the world</button>
-  <p style="margin-top:12px">Stick to walk · drag to look · tap a block to build or dig<br>Computer: WASD, Space, click, right-click to dig, keys 1–0</p>
+  <p style="margin-top:12px">Stick to walk · drag to look · tap a block to build or dig<br>Computer: WASD, Space, click, right-click to dig, keys 1–0<br>Controller: sticks move and look, A jumps, triggers build and dig, bumpers pick blocks</p>
 </div>
 
 <div id="hud" hidden>
@@ -280,6 +280,7 @@ function connect() {
 /* ---------- Me: walking, jumping, building ---------- */
 var me = { id: 'p' + Math.random().toString(36).slice(2, 9), x: 24, y: G, z: 33, vy: 0, yaw: 0, pitch: -.15, ground: true, joined: false };
 var keys = {}, joy = { x: 0, y: 0 }, sel = 5, mode = 'build', jumpHeld = false;
+var pad = { x: 0, y: 0, jump: false, was: [] }, choose;
 var R = .3, TALL = 1.7, EYE = 1.55;
 function solidAt(x, y, z) { if (x < 0 || x >= W || z < 0 || z >= SEA) return true; if (y >= H) return false; return y < 0 || world[idx(x, y, z)] > 0; }
 function collides(px, py, pz) {
@@ -292,6 +293,7 @@ function step(dt) {
   if (collides(me.x, me.y, me.z)) unstick(); /* someone built where I am standing */
   var f = (keys.KeyW || keys.ArrowUp ? 1 : 0) - (keys.KeyS || keys.ArrowDown ? 1 : 0) - joy.y;
   var s = (keys.KeyD || keys.ArrowRight ? 1 : 0) - (keys.KeyA || keys.ArrowLeft ? 1 : 0) + joy.x;
+  f -= pad.y; s += pad.x;
   var len = Math.max(1, Math.hypot(f, s)), sp = 4.5 * dt / len, sin = Math.sin(me.yaw), cos = Math.cos(me.yaw);
   var mv = [(-sin * f + cos * s) * sp, (-cos * f - sin * s) * sp];
   [0, 1].forEach(function (a) {
@@ -299,7 +301,7 @@ function step(dt) {
     if (!collides(nx, me.y, nz)) { me.x = nx; me.z = nz; }
     else if (me.ground && mv[a] && !collides(me.x, me.y + 1.05, me.z) && !collides(nx, me.y + 1.05, nz)) me.vy = Math.max(me.vy, 7.5); /* hop up one block */
   });
-  if ((keys.Space || jumpHeld) && me.ground) me.vy = 7.8;
+  if ((keys.Space || jumpHeld || pad.jump) && me.ground) me.vy = 7.8;
   me.vy = Math.max(-20, me.vy - 24 * dt);
   var ny = me.y + me.vy * dt;
   if (!collides(me.x, ny, me.z)) { me.y = ny; me.ground = false; }
@@ -371,7 +373,7 @@ function controls() {
   ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(function (n) { $('jump').addEventListener(n, function () { jumpHeld = false; }); });
   function setMode(m) { mode = m; $('mode').className = m; $('mode').textContent = m.toUpperCase(); }
   $('mode').addEventListener('click', function () { setMode(mode === 'build' ? 'dig' : 'build'); });
-  function choose(i) { sel = i; setMode('build'); [].forEach.call($('bar').children, function (b, j) { b.classList.toggle('on', j + 1 === i); }); toast(BLOCKS[i]); }
+  choose = function (i) { sel = i; setMode('build'); [].forEach.call($('bar').children, function (b, j) { b.classList.toggle('on', j + 1 === i); }); toast(BLOCKS[i]); };
   for (var i = 1; i <= 10; i++) (function (i) {
     var b = document.createElement('button'), c = document.createElement('canvas'); c.width = c.height = 16;
     c.getContext('2d').drawImage(atlas, tile(i, 2) * TS, 0, 16, 16, 0, 0, 16, 16);
@@ -387,8 +389,35 @@ function controls() {
   addEventListener('blur', function () { keys = {}; jumpHeld = false; });
 }
 
+/* ---------- Game controllers (Bluetooth or USB) ---------- */
+function touchUI(on) { $('joy').style.visibility = $('acts').style.visibility = on ? '' : 'hidden'; }
+function dead(v) { var a = Math.abs(v || 0); return a < .18 ? 0 : Math.sign(v) * Math.min(1, (a - .18) / .82); }
+function readPad(dt) {
+  var list = navigator.getGamepads ? navigator.getGamepads() : [], g = null;
+  for (var i = 0; i < list.length; i++) if (list[i] && list[i].connected) { g = list[i]; break; }
+  if (!g) { pad.x = pad.y = 0; pad.jump = false; pad.was = []; return; }
+  var down = g.buttons.map(function (b) { return b.pressed || b.value > .5; });
+  function hit(n) { return down[n] && !pad.was[n]; }
+  var lx = dead(g.axes[0]), ly = dead(g.axes[1]), rx = dead(g.axes[2]), ry = dead(g.axes[3]);
+  if (!me.joined) { if (hit(0) || hit(9)) enter(); pad.was = down; return; }
+  pad.x = lx; pad.y = ly; pad.jump = !!down[0];
+  me.yaw -= rx * Math.abs(rx) * 2.8 * dt;
+  me.pitch = Math.max(-1.5, Math.min(1.5, me.pitch - ry * Math.abs(ry) * 2.2 * dt));
+  if (hit(7)) act(innerWidth / 2, innerHeight / 2, 'build');
+  if (hit(6) || hit(2)) act(innerWidth / 2, innerHeight / 2, 'dig');
+  if (hit(4)) choose((sel + 8) % 10 + 1);
+  if (hit(5)) choose(sel % 10 + 1);
+  if (lx || ly || rx || ry || down.some(Boolean)) touchUI(false);
+  pad.was = down;
+}
+addEventListener('pointerdown', function () { touchUI(true); });
+addEventListener('gamepadconnected', function () { toast('Controller connected'); });
+addEventListener('gamepaddisconnected', function () { touchUI(true); toast('Controller disconnected'); });
+
 /* ---------- Join / host screens ---------- */
 function enter() {
+  if (me.joined) return;
+  $('name').blur();
   var name = $('name').value.trim() || 'Builder';
   try { localStorage.setItem('bb_name', name); } catch (e) {}
   me.name = name; me.c = 'hsl(' + Math.floor(Math.random() * 360) + ',70%,50%)';
@@ -409,7 +438,7 @@ function hostScreen() {
   var url = location.origin + location.pathname + '?play' + (WORLD === 'beach' ? '' : '&w=' + WORLD);
   var q = qrcode(0, 'M'); q.addData(url); q.make();
   $('qr').innerHTML = q.createSvgTag({ scalable: true, margin: 2 }); $('link').textContent = url; $('host').hidden = false;
-  $('playHere').onclick = function () { location.href = url; };
+  $('playHere').onclick = function () { window.open(url, '_blank'); };
   $('reset').onclick = function () {
     if (!confirm('Erase everything people have built and dug in this world?')) return;
     send('DELETE', 'edits').then(function () { toast('World reset'); }, function () { alert('Reset failed. Check the connection and try again.'); });
@@ -431,6 +460,7 @@ var prevT = performance.now();
 function frame(t) {
   requestAnimationFrame(frame);
   var dt = Math.min(.05, (t - prevT) / 1000); prevT = t;
+  if (PLAY) readPad(dt);
   if (me.joined) {
     step(dt);
     camera.position.set(me.x, me.y + EYE, me.z); camera.rotation.set(me.pitch, me.yaw, 0);
