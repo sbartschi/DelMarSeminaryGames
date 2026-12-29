@@ -148,10 +148,10 @@ function tile(b, face) { /* face: 0 top, 1 bottom, 2 side */
 }
 
 /* ---------- 3D scene ---------- */
-var renderer = new THREE.WebGLRenderer({ canvas: $('cv'), antialias: false });
+var renderer = new THREE.WebGLRenderer({ canvas: $('cv'), antialias: true, powerPreference: 'high-performance' });
 THREE.ColorManagement.enabled = false; renderer.outputColorSpace = THREE.LinearSRGBColorSpace;
-renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 1.5));
-var scene = new THREE.Scene(); scene.background = new THREE.Color(0x8fd0ff); scene.fog = new THREE.Fog(0x8fd0ff, 45, 110);
+renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
+var scene = new THREE.Scene(); scene.background = new THREE.Color(0x8fd0ff); scene.fog = new THREE.Fog(0xcfeaff, 45, 115);
 var camera = new THREE.PerspectiveCamera(75, 1, .1, 300); camera.rotation.order = 'YXZ';
 function resize() { renderer.setSize(innerWidth, innerHeight, false); camera.aspect = innerWidth / innerHeight; camera.fov = innerWidth < innerHeight ? 82 : 70; camera.updateProjectionMatrix(); }
 addEventListener('resize', resize); resize();
@@ -164,6 +164,14 @@ var FACES = [ /* normal, corners, shade, face kind */
   [[0,0,1], [[0,0,1],[1,0,1],[1,1,1],[0,1,1]], .86, 2], [[0,0,-1], [[1,0,0],[0,0,0],[0,1,0],[1,1,0]], .86, 2]];
 var CS = 8, chunks = {}, dirty = {};
 function covered(x, y, z) { for (y++; y < H; y++) { var b = get(x, y, z); if (b && b !== 8) return true; } return false; }
+function occ(x, y, z) { var b = get(x, y, z); return b && b !== 8 ? 1 : 0; }
+/* How boxed-in a face corner is (0 = tight corner, 3 = open) */
+function corner(cell, n, c) {
+  var a = n[0] ? [1, 2] : n[1] ? [0, 2] : [0, 1], u = [0, 0, 0], v = [0, 0, 0];
+  u[a[0]] = c[a[0]] ? 1 : -1; v[a[1]] = c[a[1]] ? 1 : -1;
+  var s1 = occ(cell[0] + u[0], cell[1] + u[1], cell[2] + u[2]), s2 = occ(cell[0] + v[0], cell[1] + v[1], cell[2] + v[2]);
+  return s1 && s2 ? 0 : 3 - s1 - s2 - occ(cell[0] + u[0] + v[0], cell[1] + u[1] + v[1], cell[2] + u[2] + v[2]);
+}
 function buildChunk(cx, cz) {
   var pos = [], uv = [], col = [], ind = [];
   for (var x = cx * CS; x < (cx + 1) * CS; x++) for (var z = cz * CS; z < (cz + 1) * CS; z++) for (var y = 0; y < H; y++) {
@@ -172,12 +180,14 @@ function buildChunk(cx, cz) {
       var F = FACES[f], nx = x + F[0][0], ny = y + F[0][1], nz = z + F[0][2], n = get(nx, ny, nz);
       if (ny < 0 || (n && !(n === 8 && b !== 8))) continue;
       var sh = F[2] * (covered(nx, ny, nz) ? .62 : 1), t = tile(b, F[3]), s = pos.length / 3;
+      var ao = F[1].map(function (c) { return corner([nx, ny, nz], F[0], c); });
       F[1].forEach(function (c, i) {
+        var l = sh * (.58 + .14 * ao[i]);
         pos.push(x + c[0], y + c[1], z + c[2]);
-        uv.push((t + (i === 1 || i === 2 ? .999 : .001)) / COLS, i > 1 ? .999 : .001);
-        col.push(sh, sh, sh);
+        uv.push((t + (i === 1 || i === 2 ? .98 : .02)) / COLS, i > 1 ? .98 : .02);
+        col.push(l, l, l);
       });
-      ind.push(s, s + 1, s + 2, s, s + 2, s + 3);
+      if (ao[0] + ao[2] >= ao[1] + ao[3]) ind.push(s, s + 1, s + 2, s, s + 2, s + 3); else ind.push(s + 1, s + 2, s + 3, s + 1, s + 3, s);
     }
   }
   var k = cx + '_' + cz;
@@ -189,7 +199,7 @@ function buildChunk(cx, cz) {
   g.setIndex(ind); g.computeBoundingSphere();
   scene.add(chunks[k] = new THREE.Mesh(g, mat));
 }
-function mark(x, z) { [[0,0],[1,0],[-1,0],[0,1],[0,-1]].forEach(function (o) { var a = x + o[0], b = z + o[1]; if (a >= 0 && a < W && b >= 0 && b < D) dirty[(a / CS | 0) + '_' + (b / CS | 0)] = 1; }); }
+function mark(x, z) { [[0,0],[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]].forEach(function (o) { var a = x + o[0], b = z + o[1]; if (a >= 0 && a < W && b >= 0 && b < D) dirty[(a / CS | 0) + '_' + (b / CS | 0)] = 1; }); }
 function flush() { for (var k in dirty) { var p = k.split('_'); buildChunk(+p[0], +p[1]); } dirty = {}; }
 function setBlock(x, y, z, b) { if (!inside(x, y, z) || y === 0 || world[idx(x, y, z)] === b) return; world[idx(x, y, z)] = b; mark(x, z); }
 
@@ -197,6 +207,33 @@ var water = new THREE.Mesh(new THREE.PlaneGeometry(300, 140), new THREE.MeshBasi
 water.rotation.x = -Math.PI / 2; water.position.set(W / 2, G - .35, SEA + 70); scene.add(water);
 var sea = new THREE.Mesh(new THREE.PlaneGeometry(300, 300), new THREE.MeshBasicMaterial({ color: 0x2a6f9e }));
 sea.rotation.x = -Math.PI / 2; sea.position.set(W / 2, -.05, D / 2); scene.add(sea);
+var skyGeo = new THREE.SphereGeometry(200, 24, 12), skyCol = [], zenith = new THREE.Color(0x4f9fee), low = new THREE.Color(0xcfeaff), sp0 = skyGeo.attributes.position;
+for (var i = 0; i < sp0.count; i++) { var c = low.clone().lerp(zenith, Math.max(0, Math.min(1, sp0.getY(i) / 110))); skyCol.push(c.r, c.g, c.b); }
+skyGeo.setAttribute('color', new THREE.Float32BufferAttribute(skyCol, 3));
+var sky = new THREE.Mesh(skyGeo, new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.BackSide, fog: false, depthWrite: false }));
+sky.renderOrder = -2; scene.add(sky);
+var sun = new THREE.Mesh(new THREE.PlaneGeometry(14, 14), new THREE.MeshBasicMaterial({ color: 0xfff3b0, fog: false, depthWrite: false }));
+sun.position.set(70, 90, -140); sun.lookAt(0, 0, 0); sun.renderOrder = -1; sky.add(sun);
+var clouds = [], cloudMat = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: .85, fog: false });
+for (var i = 0; i < 14; i++) {
+  var cl = new THREE.Group();
+  for (var j = 0; j < 3; j++) { var puff = new THREE.Mesh(new THREE.BoxGeometry(6 + rnd() * 6, 1.2, 4 + rnd() * 4), cloudMat); puff.position.set(j * 4 - 4, rnd() * .6, rnd() * 3 - 1.5); cl.add(puff); }
+  cl.position.set(rnd() * 200 - 76, 34 + rnd() * 6, rnd() * 180 - 70); clouds.push(cl); scene.add(cl);
+}
+var wc = document.createElement('canvas'); wc.width = wc.height = 64; var wg = wc.getContext('2d');
+wg.fillStyle = '#2f8fd0'; wg.fillRect(0, 0, 64, 64);
+for (var i = 0; i < 46; i++) { wg.fillStyle = rnd() < .5 ? '#5cb4e8' : '#2a7fbe'; wg.fillRect(rnd() * 56 | 0, rnd() * 63 | 0, 4 + rnd() * 8 | 0, 1); }
+var waves = new THREE.CanvasTexture(wc); waves.wrapS = waves.wrapT = THREE.RepeatWrapping; waves.repeat.set(50, 24); waves.magFilter = THREE.NearestFilter;
+water.material.map = waves; water.material.color.set(0xffffff);
+var foam = new THREE.Mesh(new THREE.PlaneGeometry(W, .7), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: .6 }));
+foam.rotation.x = -Math.PI / 2; foam.position.set(W / 2, G - .33, SEA + .35); scene.add(foam);
+function scenery(t, dt) {
+  sky.position.copy(camera.position);
+  clouds.forEach(function (c) { c.position.x += dt * .6; if (c.position.x > 124) c.position.x = -76; });
+  waves.offset.set((t / 60000) % 1, Math.sin(t / 1400) * .03);
+  var k = Math.sin(t / 900); foam.scale.y = 1 + .5 * k; foam.position.z = SEA + .25 + .2 * k; foam.material.opacity = .55 + .2 * k;
+}
+
 var hi = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(1.01, 1.01, 1.01)), new THREE.LineBasicMaterial({ color: 0x111111 }));
 hi.visible = false; scene.add(hi);
 
@@ -210,7 +247,9 @@ function label(text) {
 function box(w, h, d, color, x, y, z) { var m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), new THREE.MeshBasicMaterial({ color: color })); m.position.set(x, y, z); return m; }
 function avatar(p) {
   var g = new THREE.Group(), c = new THREE.Color(p.c || '#e44');
-  g.add(box(.2, .65, .25, 0x2b3550, -.13, .33, 0), box(.2, .65, .25, 0x2b3550, .13, .33, 0), box(.56, .65, .3, c, 0, .98, 0),
+  var legs = [-.13, .13].map(function (x) { var l = box(.2, .65, .25, 0x2b3550, x, .65, 0); l.geometry.translate(0, -.325, 0); return l; }); /* pivot at the hip */
+  g.userData.legs = legs; g.userData.walk = 0;
+  g.add(legs[0], legs[1], box(.56, .65, .3, c, 0, .98, 0),
     box(.46, .42, .42, 0xf0c29a, 0, 1.55, 0), box(.48, .12, .44, 0x4a3020, 0, 1.8, 0), box(.07, .07, .02, 0x222222, -.1, 1.58, -.22), box(.07, .07, .02, 0x222222, .1, 1.58, -.22),
     label(String(p.name || 'Builder')));
   return g;
@@ -278,7 +317,7 @@ function connect() {
 }
 
 /* ---------- Me: walking, jumping, building ---------- */
-var me = { id: 'p' + Math.random().toString(36).slice(2, 9), x: 24, y: G, z: 33, vy: 0, yaw: 0, pitch: -.15, ground: true, joined: false };
+var me = { vx: 0, vz: 0, lag: 0, id: 'p' + Math.random().toString(36).slice(2, 9), x: 24, y: G, z: 33, vy: 0, yaw: 0, pitch: -.15, ground: true, joined: false };
 var keys = {}, joy = { x: 0, y: 0 }, sel = 5, mode = 'build', jumpHeld = false;
 var pad = { x: 0, y: 0, jump: false, was: [] }, choose;
 var R = .3, TALL = 1.7, EYE = 1.55;
@@ -294,12 +333,17 @@ function step(dt) {
   var f = (keys.KeyW || keys.ArrowUp ? 1 : 0) - (keys.KeyS || keys.ArrowDown ? 1 : 0) - joy.y;
   var s = (keys.KeyD || keys.ArrowRight ? 1 : 0) - (keys.KeyA || keys.ArrowLeft ? 1 : 0) + joy.x;
   f -= pad.y; s += pad.x;
-  var len = Math.max(1, Math.hypot(f, s)), sp = 4.5 * dt / len, sin = Math.sin(me.yaw), cos = Math.cos(me.yaw);
-  var mv = [(-sin * f + cos * s) * sp, (-cos * f - sin * s) * sp];
+  var len = Math.max(1, Math.hypot(f, s)), sp = 4.6 / len, sin = Math.sin(me.yaw), cos = Math.cos(me.yaw);
+  /* ease in and out of walking instead of starting and stopping instantly */
+  var ease = 1 - Math.exp(-dt * (me.ground ? 14 : 6));
+  me.vx += ((-sin * f + cos * s) * sp - me.vx) * ease;
+  me.vz += ((-cos * f - sin * s) * sp - me.vz) * ease;
+  var mv = [me.vx * dt, me.vz * dt];
   [0, 1].forEach(function (a) {
     var nx = me.x + (a ? 0 : mv[0]), nz = me.z + (a ? mv[1] : 0);
     if (!collides(nx, me.y, nz)) { me.x = nx; me.z = nz; }
-    else if (me.ground && mv[a] && !collides(me.x, me.y + 1.05, me.z) && !collides(nx, me.y + 1.05, nz)) me.vy = Math.max(me.vy, 7.5); /* hop up one block */
+    else if (me.ground && !collides(me.x, me.y + 1, me.z) && !collides(nx, me.y + 1, nz)) { me.x = nx; me.z = nz; me.y += 1; me.lag -= 1; } /* step up one block; the camera glides after */
+    else if (a) me.vz = 0; else me.vx = 0;
   });
   if ((keys.Space || jumpHeld || pad.jump) && me.ground) me.vy = 7.8;
   me.vy = Math.max(-20, me.vy - 24 * dt);
@@ -430,7 +474,7 @@ function enter() {
     if (k === last && t - lastAt < 4000) return;
     last = k; lastAt = t; p.name = me.name; p.c = me.c; p.t = t;
     send('PUT', 'players/' + me.id, p).catch(function () { status(false); });
-  }, 200);
+  }, 120);
   addEventListener('pagehide', function () { send('DELETE', 'players/' + me.id, undefined, true).catch(function () {}); });
   addEventListener('visibilitychange', function () { if (document.hidden) send('DELETE', 'players/' + me.id, undefined, true).catch(function () {}); else last = ''; });
 }
@@ -456,20 +500,29 @@ connect();
 setInterval(flushEdits, 2000);
 setInterval(function () { for (var id in others) if (Date.now() - others[id].seen > 15000) updatePlayer(id, null); $('count').textContent = Object.keys(others).length; }, 1000);
 
-var prevT = performance.now();
+var prevT = performance.now(), goal = new THREE.Vector3();
 function frame(t) {
   requestAnimationFrame(frame);
-  var dt = Math.min(.05, (t - prevT) / 1000); prevT = t;
+  var dt = Math.max(0, Math.min(.1, (t - prevT) / 1000)); prevT = t;
   if (PLAY) readPad(dt);
   if (me.joined) {
-    step(dt);
-    camera.position.set(me.x, me.y + EYE, me.z); camera.rotation.set(me.pitch, me.yaw, 0);
+    for (var left = dt; left > 0; left -= 1 / 60) step(Math.min(left, 1 / 60));
+    me.lag *= Math.exp(-dt * 12);
+    camera.position.set(me.x, me.y + EYE + me.lag, me.z); camera.rotation.set(me.pitch, me.yaw, 0);
   } else { /* slow fly-around for the host screen and join screen */
     var an = Math.sin(t / 12000) * .9;
     camera.position.set(W / 2 + Math.sin(an) * 34, 22, 18 + Math.cos(an) * 34); camera.lookAt(W / 2, 5, 18);
   }
+  scenery(t, dt);
   camera.updateMatrixWorld();
-  for (var id in others) { var o = others[id], g = o.g; g.position.lerp(new THREE.Vector3(o.p.x, o.p.y, o.p.z), Math.min(1, dt * 10)); g.rotation.y = o.p.yaw || 0; }
+  for (var id in others) {
+    var o = others[id], g = o.g, u = g.userData, ox = g.position.x, oz = g.position.z, k = 1 - Math.exp(-dt * 11);
+    g.position.lerp(goal.set(o.p.x, o.p.y, o.p.z), k);
+    var turn = (o.p.yaw || 0) - g.rotation.y; g.rotation.y += Math.atan2(Math.sin(turn), Math.cos(turn)) * k;
+    var moved = Math.hypot(g.position.x - ox, g.position.z - oz); u.walk += moved * 5;
+    var swing = moved > dt * .4 ? Math.sin(u.walk) * .7 : 0;
+    u.legs[0].rotation.x += (swing - u.legs[0].rotation.x) * k; u.legs[1].rotation.x = -u.legs[0].rotation.x;
+  }
   flush();
   var r = me.joined && pick(innerWidth / 2, innerHeight / 2);
   hi.visible = !!r; if (r) hi.position.set(r.hit[0] + .5, r.hit[1] + .5, r.hit[2] + .5);
